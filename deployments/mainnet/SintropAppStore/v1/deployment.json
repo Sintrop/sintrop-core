@@ -1,0 +1,314 @@
+{
+  "name": "SintropAppStore",
+  "version": "v1",
+  "network": "mainnet",
+  "chainId": 250225,
+  "address": "0xD02Aef5767a4e81814acbb86eB05e0E299691f6e",
+  "deployedAt": "2025-10-03",
+  "source": "SintropAppStore.sol",
+  "abi": [
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "impactAppId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "publisher",
+          "type": "address"
+        }
+      ],
+      "name": "ImpactAppRegistered",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "impactAppId",
+          "type": "uint256"
+        }
+      ],
+      "name": "ImpactAppUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "impactAppId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "voter",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "enum SintropAppStore.VoteType",
+          "name": "voteType",
+          "type": "uint8"
+        }
+      ],
+      "name": "ImpactAppVoted",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_impactAppId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getImpactApp",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint256",
+              "name": "id",
+              "type": "uint256"
+            },
+            {
+              "internalType": "address",
+              "name": "publisher",
+              "type": "address"
+            },
+            {
+              "internalType": "string",
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "description",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "icon",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "repositoryUrl",
+              "type": "string"
+            },
+            {
+              "internalType": "string",
+              "name": "externalLink",
+              "type": "string"
+            },
+            {
+              "internalType": "address[]",
+              "name": "contractAddresses",
+              "type": "address[]"
+            },
+            {
+              "internalType": "uint256",
+              "name": "positiveVotes",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "negativeVotes",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct SintropAppStore.ImpactApp",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "impactAppVotes",
+      "outputs": [
+        {
+          "internalType": "enum SintropAppStore.VoteType",
+          "name": "",
+          "type": "uint8"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "impactAppsCount",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_impactAppId",
+          "type": "uint256"
+        }
+      ],
+      "name": "isImpactApp",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "publisherToAppId",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_description",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_icon",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_repositoryUrl",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_externalLink",
+          "type": "string"
+        },
+        {
+          "internalType": "address[]",
+          "name": "_contractAddresses",
+          "type": "address[]"
+        }
+      ],
+      "name": "registerImpactApp",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_impactAppId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "string",
+          "name": "_name",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_description",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_icon",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_repositoryUrl",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "_externalLink",
+          "type": "string"
+        }
+      ],
+      "name": "updateImpactApp",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "_impactAppId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "enum SintropAppStore.VoteType",
+          "name": "_voteType",
+          "type": "uint8"
+        }
+      ],
+      "name": "voteForImpactApp",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ]
+}

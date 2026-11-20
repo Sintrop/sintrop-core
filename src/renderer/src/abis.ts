@@ -1,5 +1,5 @@
-import SequoiaAppStoreContract from '../../impactApps/testnet/SintropAppStore.sol/SintropAppStore.json'
-import AppStoreContract from '../../impactApps/mainnet/SintropAppStore.sol/SintropAppStore.json'
+import SequoiaAppStore from '../../../deployments/sequoia/SintropAppStore/v1/deployment.json'
+import AppStore from '../../../deployments/mainnet/SintropAppStore/v1/deployment.json'
 
-export const SEQUOIA_APP_STORE_ABI = SequoiaAppStoreContract.abi
-export const APP_STORE_ABI = AppStoreContract.abi
+export const SEQUOIA_APP_STORE_ABI = SequoiaAppStore.abi
+export const APP_STORE_ABI = AppStore.abi

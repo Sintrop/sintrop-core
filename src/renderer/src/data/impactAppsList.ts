@@ -1,10 +1,18 @@
-import FreeEducationCenterJson from '../../../impactApps/mainnet/FreeEducationCenter.sol/contract.json'
-import GlobalPlantCatalogJson from '../../../impactApps/mainnet/GlobalPlantCatalog.sol/GlobalPlantCatalog.json'
-import WhitepaperCenterJson from '../../../impactApps/mainnet/WhitepaperCenter.sol/WhitepaperCenter.json'
-import HumansPeaceTreatJson from '../../../impactApps/mainnet/HumansPeaceTreaty.sol/HumansPeaceTreaty.json'
-import RegenerationCreditJson from '../../../impactApps/mainnet/RegenerationCredit/RegenerationCredit.sol/RegenerationCredit.json'
+import FreeEducationCenter from '../../../../deployments/mainnet/FreeEducationCenter/v1/deployment.json'
+import GlobalPlantCatalog from '../../../../deployments/mainnet/GlobalPlantCatalog/v1/deployment.json'
+import WhitepaperCenter from '../../../../deployments/mainnet/WhitepaperCenter/v1/deployment.json'
+import HumansPeaceTreaty from '../../../../deployments/mainnet/HumansPeaceTreaty/v1/deployment.json'
+import RegenerationCredit from '../../../../deployments/mainnet/RegenerationCredit/v1/deployment.json'
+import { ContractListProps } from '@renderer/types/contract'
 
-export const impactAppsList = [
+interface ImpactAppListItem {
+  id: number
+  name: string
+  mainnet: boolean
+  contracts: ContractListProps[]
+}
+
+export const impactAppsList: ImpactAppListItem[] = [
   {
     id: 1,
     name: 'Education Center',
@@ -12,8 +20,8 @@ export const impactAppsList = [
     contracts: [
       {
         name: 'Education Center',
-        abi: FreeEducationCenterJson.abi,
-        address: '0x99aC4E9DDc4CEa1faaE6E4146103725726B76C5A'
+        abi: FreeEducationCenter.abi,
+        address: FreeEducationCenter.address
       }
     ]
   },
@@ -22,11 +30,7 @@ export const impactAppsList = [
     name: 'Whitepaper center',
     mainnet: true,
     contracts: [
-      {
-        name: 'Whitepaper center',
-        abi: WhitepaperCenterJson.abi,
-        address: '0x6bA408D226FEB1036995A1451904C2d0DFD803Ff'
-      }
+      { name: 'Whitepaper center', abi: WhitepaperCenter.abi, address: WhitepaperCenter.address }
     ]
   },
   {
@@ -36,8 +40,8 @@ export const impactAppsList = [
     contracts: [
       {
         name: 'Global Plant Catalog',
-        abi: GlobalPlantCatalogJson.abi,
-        address: '0xA8698ADc13B6b9dCA3a9AcdADB682fAB02c62EEf'
+        abi: GlobalPlantCatalog.abi,
+        address: GlobalPlantCatalog.address
       }
     ]
   },
@@ -48,8 +52,8 @@ export const impactAppsList = [
     contracts: [
       {
         name: 'Humans Peace Treaty',
-        abi: HumansPeaceTreatJson.abi,
-        address: '0xFD244507C6Da04A3Ab1df0ccf9341D84E76cd0a7'
+        abi: HumansPeaceTreaty.abi,
+        address: HumansPeaceTreaty.address
       }
     ]
   },
@@ -57,12 +61,10 @@ export const impactAppsList = [
     id: 5,
     name: 'Regeneration Credit',
     mainnet: true,
-    contracts: [
-      {
-        name: 'Regeneration Credit',
-        abi: RegenerationCreditJson.abi,
-        address: '0x24fD0C0eA35F00625094795aa105fcE15cb6f1Ed'
-      }
-    ]
+    contracts: Object.entries(RegenerationCredit.contracts).map(([name, contract]) => ({
+      name,
+      abi: contract.abi,
+      address: contract.address
+    }))
   }
 ]
