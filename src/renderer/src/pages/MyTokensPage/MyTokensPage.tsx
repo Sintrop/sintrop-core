@@ -14,7 +14,8 @@ import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
 import { useSendTransaction, useWriteContract } from '@renderer/hooks/useSintropTransaction'
 import { getAddressTransfers, rcToken } from '@renderer/explorer/lib/protocol'
-import { Card, CopyRow, Empty, Loading, RpcErrorMessage } from '@renderer/explorer/components/ui'
+import { Card, Empty, Loading, RpcErrorMessage } from '@renderer/explorer/components/ui'
+import { ReceiveCard } from './ReceiveCard'
 import { TransferTable } from '@renderer/explorer/components/tables'
 import ImageSIN from '@renderer/assets/images/icon-chain.png'
 
@@ -200,12 +201,7 @@ export function MyTokensPage(): JSX.Element {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <SendForm sin={sin?.value ?? 0n} rc={(rc as bigint | undefined) ?? 0n} />
-        <Card title={t('myTokens.receive')}>
-          <div className="flex flex-col gap-3 py-3">
-            <p className="text-sm text-gray-200">{t('myTokens.receiveHint')}</p>
-            <CopyRow value={address} mono />
-          </div>
-        </Card>
+        <ReceiveCard address={address} />
       </div>
 
       <Card title={t('myTokens.rcHistory')} action={transfers.data?.length}>

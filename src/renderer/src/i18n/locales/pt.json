@@ -29,7 +29,8 @@
     "connectToSend": "Conecte sua carteira para enviar",
     "verifiedApps": "Apps verificados",
     "verifiedContracts": "Contratos verificados",
-    "seeAll": "Ver todos"
+    "seeAll": "Ver todos",
+    "openExplorer": "Abrir o explorer"
   },
   "apps": {
     "title": "Apps",
@@ -249,9 +250,13 @@
     "sinHint": "taxas da rede",
     "rcHint": "Crédito de Regeneração",
     "receive": "Receber",
-    "receiveHint": "Para receber SIN ou RC, envie o endereço da sua carteira para quem vai transferir.",
     "rcHistory": "Histórico de RC",
-    "noRcTransfers": "Nenhuma transferência de RC nesta carteira."
+    "noRcTransfers": "Nenhuma transferência de RC nesta carteira.",
+    "showToCustomer": "Mostrar ao cliente",
+    "receiveQrHint": "Quem vai pagar escaneia o QR code com o MetaMask e envia {{token}} direto para esta carteira. Informe um valor para cobrar um pagamento.",
+    "requestAmount": "Valor a cobrar em {{token}} (opcional)",
+    "networkHint": "A carteira de quem paga precisa ter a rede Sintrop (ID 250225) adicionada.",
+    "payWith": "Pague com {{token}} pela rede Sintrop"
   },
   "mining": {
     "title": "Minerar SINTROP",

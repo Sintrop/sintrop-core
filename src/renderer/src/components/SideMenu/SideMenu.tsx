@@ -30,9 +30,9 @@ export function SideMenu(): JSX.Element {
       <nav className="flex-1 flex flex-col gap-1 px-3 py-4">
         <NavItem icon={MdDashboard} label={t('menu.overview')} path="/" />
         <NavItem icon={MdSearch} label={t('menu.explorer')} path="/explorer" />
+        <NavItem icon={MdAccountBalanceWallet} label={t('menu.myTokens')} path="/my-tokens" />
         <NavItem icon={MdApps} label={t('menu.apps')} path="/apps" />
         <NavItem icon={MdHub} label={t('menu.network')} path="/network" />
-        <NavItem icon={MdAccountBalanceWallet} label={t('menu.myTokens')} path="/my-tokens" />
         <NavItem icon={MdMemory} label={t('menu.mining')} path="/mining" />
         <NavItem icon={MdCloudUpload} label={t('menu.ipfs')} path="/ipfs" />
       </nav>

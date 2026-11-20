@@ -2,9 +2,9 @@ import { JSX } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { MdViewInAr } from 'react-icons/md'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
-import { useLatestBlock, useRecentBlocks } from '@renderer/explorer/hooks'
+import { RECENT_WINDOW, useLatestBlock, useRecentBlocks } from '@renderer/explorer/hooks'
+import { LatestBlocks } from '@renderer/explorer/components/LatestBlocks'
 import { getBlockTimestamps, getGasPrice, getTxPoolStatus } from '@renderer/explorer/lib/chain'
 import {
   formatHashrate,
@@ -17,7 +17,6 @@ import { Card, Empty, Loading, RpcErrorMessage, Stat } from '@renderer/explorer/
 import {
   AddressLink,
   Age,
-  BlockLink,
   linkClass,
   MethodBadge,
   TxLink
@@ -25,8 +24,6 @@ import {
 import { TxTable } from '@renderer/explorer/components/tables'
 import { Search } from '@renderer/explorer/components/Search'
 
-// ~20 minutes of blocks at ~12.7 s per block: average block time, hashrate and recent miners
-const RECENT_WINDOW = 100
 // ~73 days; a single eth_getLogs over the protocol contracts
 const ACTIVITY_WINDOW = 500_000
 
@@ -88,53 +85,6 @@ function NetworkStats(): JSX.Element {
         value={pool.isError ? '—' : pool.data ? number(hexToNumber(pool.data.pending)) : undefined}
       />
     </div>
-  )
-}
-
-function LatestBlocks(): JSX.Element {
-  const { t, i18n } = useTranslation()
-  const { data, isError, refetch } = useRecentBlocks(RECENT_WINDOW)
-
-  return (
-    <Card title={t('explorer.latestBlocks')}>
-      {isError && !data ? (
-        <RpcErrorMessage onRetry={() => refetch()} />
-      ) : !data ? (
-        <Loading rows={10} />
-      ) : (
-        <ul className="flex flex-col divide-y divide-border">
-          {data.slice(0, 10).map((block) => {
-            const number = hexToNumber(block.number)
-            const txs = block.transactions.length
-            return (
-              <li key={block.hash} className="flex items-center gap-3 py-3 text-sm">
-                <div className="w-9 h-9 shrink-0 rounded-lg bg-card-2 flex items-center justify-center text-muted">
-                  <MdViewInAr size={16} />
-                </div>
-                <div className="flex w-28 shrink-0 flex-col">
-                  <BlockLink
-                    block={number}
-                    label={new Intl.NumberFormat(i18n.language).format(number)}
-                  />
-                  <span className="text-xs text-muted">
-                    <Age seconds={hexToNumber(block.timestamp)} />
-                  </span>
-                </div>
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden">
-                  <span className="text-xs text-muted">{t('explorer.miner')}</span>
-                  <AddressLink address={block.miner} short />
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs ${txs > 0 ? 'bg-accent/15 text-accent font-semibold' : 'bg-card-2 text-muted'}`}
-                >
-                  {t('explorer.txsCount', { count: txs })}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </Card>
   )
 }
 

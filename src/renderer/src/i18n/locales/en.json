@@ -29,7 +29,8 @@
     "connectToSend": "Connect your wallet to send",
     "verifiedApps": "Verified apps",
     "verifiedContracts": "Verified contracts",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "openExplorer": "Open the explorer"
   },
   "apps": {
     "title": "Apps",
@@ -249,9 +250,13 @@
     "sinHint": "network fees",
     "rcHint": "Regeneration Credit",
     "receive": "Receive",
-    "receiveHint": "To receive SIN or RC, send your wallet address to whoever is transferring.",
     "rcHistory": "RC history",
-    "noRcTransfers": "No RC transfers in this wallet."
+    "noRcTransfers": "No RC transfers in this wallet.",
+    "showToCustomer": "Show to customer",
+    "receiveQrHint": "The payer scans the QR code with MetaMask and sends {{token}} straight to this wallet. Enter an amount to request a payment.",
+    "requestAmount": "Amount to request in {{token}} (optional)",
+    "networkHint": "The payer's wallet needs the Sintrop network (ID 250225) added.",
+    "payWith": "Pay with {{token}} on the Sintrop network"
   },
   "mining": {
     "title": "Mine SINTROP",

@@ -2,17 +2,19 @@ import { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { formatGwei } from 'viem'
-import { useBlockNumber, useGasPrice } from 'wagmi'
+import { useGasPrice } from 'wagmi'
+import { useLatestBlock } from '@renderer/explorer/hooks'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { AppCard } from '@renderer/components/AppCard/AppCard'
 import { apps, verifiedContractsCount } from '@renderer/data/apps'
 import { Balance } from './components/Balance/Balance'
 import { SendTransaction } from './components/SendTransaction/SendTransaction'
+import { LatestBlocks } from '@renderer/explorer/components/LatestBlocks'
 
 export function HomePage(): JSX.Element {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { data: blockNumber } = useBlockNumber()
+  const blockNumber = useLatestBlock()
   const { data: gasPrice } = useGasPrice()
 
   return (
@@ -34,6 +36,8 @@ export function HomePage(): JSX.Element {
         <Balance />
         <SendTransaction />
       </div>
+
+      <LatestBlocks rows={6} showLink />
 
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
