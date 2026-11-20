@@ -28,8 +28,8 @@ export function ModalAddUrl({ close, add }: Props): JSX.Element {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/50">
-      <div className="bg-card-2 p-6 rounded-2xl shadow-2xl w-96 relative">
-        <p className="text-white text-center">Add URL</p>
+      <div className="bg-card-1 border border-border p-6 rounded-2xl shadow-2xl w-96 relative">
+        <p className="text-white text-center">{t('addUrl')}</p>
         <button className="absolute top-3 right-3 hover:cursor-pointer" onClick={close}>
           <MdClose size={25} color="white" />
         </button>
@@ -39,11 +39,11 @@ export function ModalAddUrl({ close, add }: Props): JSX.Element {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder={t('typeHere')}
-          className="w-full h-10 rounded-2xl bg-card-1 px-3 text-white"
+          className="w-full h-10 rounded-xl bg-card-2 border border-border px-3 text-white"
         />
 
         <button
-          className="w-full mt-5 h-10 rounded-2xl bg-green-primary font-semibold text-white hover:cursor-pointer disabled:opacity-50 disabled:cursor-default"
+          className="w-full mt-5 h-10 rounded-xl bg-green-primary hover:bg-green-hover font-semibold text-white hover:cursor-pointer disabled:opacity-50 disabled:cursor-default"
           onClick={handleAdd}
           disabled={!url.trim()}
         >

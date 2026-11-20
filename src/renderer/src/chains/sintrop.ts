@@ -19,5 +19,5 @@ export const sintrop = /*#__PURE__*/ defineChain({
       url: 'https://explorer.sintrop.com'
     }
   },
-  testnet: true
+  testnet: false
 })

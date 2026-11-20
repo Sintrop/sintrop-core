@@ -33,7 +33,7 @@ export function TransactionLoading({
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-20">
-      <div className="bg-card-2 p-6 rounded-2xl shadow-2xl min-w-96 relative overflow-hidden max-h-[600px]">
+      <div className="bg-card-1 border border-border p-6 rounded-2xl shadow-2xl min-w-96 max-w-[560px] relative overflow-y-auto max-h-[600px]">
         <button className="absolute top-3 right-3 hover:cursor-pointer" onClick={close}>
           <MdClose size={25} color="white" />
         </button>
@@ -47,14 +47,16 @@ export function TransactionLoading({
 
           {loading && (
             <div className="flex flex-col gap-5 w-full items-center pt-5">
-              <div className="w-20 h-20 rounded-sm bg-green-primary animate-spin" />
+              <div className="w-12 h-12 rounded-full border-4 border-accent border-t-transparent animate-spin" />
               <p className="text-white">{t('txLoading.processingTransaction')}...</p>
             </div>
           )}
 
           {isSuccess && (
             <div className="flex flex-col items-center">
-              <p className="text-green-600">{t('txLoading.transactionCompletedSuccessfully')}</p>
+              <p className="text-accent font-semibold">
+                {t('txLoading.transactionCompletedSuccessfully')}
+              </p>
             </div>
           )}
 
@@ -76,7 +78,7 @@ export function TransactionLoading({
           {isSuccess && (
             <div className="flex flex-col items-center mt-5">
               <button
-                className="text-white px-10 h-10 rounded-2xl bg-green-600 font-semibold hover:cursor-pointer"
+                className="text-white px-10 h-10 rounded-xl bg-green-primary hover:bg-green-hover font-semibold hover:cursor-pointer"
                 onClick={ok}
               >
                 {t('txLoading.continue')}
@@ -88,9 +90,9 @@ export function TransactionLoading({
             <div className="flex flex-col items-center">
               <p className="text-red-500">{t('txLoading.errorOnExecuteTransaction')}!</p>
 
-              <p className="text-white mt-5 text-start text-wrap">{errorMessage}</p>
+              <p className="text-gray-200 text-sm mt-5 text-start break-words">{errorMessage}</p>
               <button
-                className="text-white px-10 h-10 rounded-2xl bg-green-600 font-semibold hover:cursor-pointer mt-5"
+                className="text-white px-10 h-10 rounded-xl bg-green-primary hover:bg-green-hover font-semibold hover:cursor-pointer mt-5"
                 onClick={close}
               >
                 {t('txLoading.close')}

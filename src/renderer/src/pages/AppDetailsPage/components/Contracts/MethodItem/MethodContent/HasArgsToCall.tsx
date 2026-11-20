@@ -151,7 +151,7 @@ function ArgItem({ arg, onChange, argsInput }: ArgItemProps): JSX.Element {
             <div className="flex flex-col gap-5">
               {argsTuppleDisplay.map((item, index) => (
                 <div
-                  className="flex flex-col gap-3 bg-container-secondary rounded-2xl p-3"
+                  className="flex flex-col gap-3 bg-bg border border-border rounded-2xl p-3"
                   key={index}
                 >
                   <p className="text-xs text-gray-300">
@@ -236,7 +236,7 @@ function ArgTuppleItem({ components, addArgsTupple }: ArgTuppleItemProps): JSX.E
       <div className="flex justify-end">
         <button
           onClick={handleAddParameters}
-          className="px-10 w-fit h-10 rounded-2xl bg-green-btn font-semibold text-white hover:cursor-pointer"
+          className="px-10 w-fit h-10 rounded-2xl bg-green-primary hover:bg-green-hover font-semibold text-white hover:cursor-pointer"
         >
           {t('addParameters')}
         </button>

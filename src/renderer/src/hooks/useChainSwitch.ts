@@ -1,19 +1,28 @@
-import { useSwitchChain as useSwitchChainHook } from 'wagmi'
+import { useAccount, useSwitchChain } from 'wagmi'
 import { sintrop } from '@renderer/chains/sintrop'
 
-interface ReturnUseSwitchChain {
-  switchChain: () => Promise<void>
-  isSuccess: boolean
+interface ReturnUseEnsureChain {
+  ensureChain: () => Promise<boolean>
 }
-export function useSwitchChain(): ReturnUseSwitchChain {
-  const { switchChain: handleSwitch, isSuccess } = useSwitchChainHook()
 
-  async function switchChain(): Promise<void> {
-    handleSwitch({ chainId: sintrop.id })
+/**
+ * Makes sure the connected wallet is on the Sintrop network before a transaction.
+ * Returns false when the wallet refuses to switch.
+ */
+export function useEnsureChain(): ReturnUseEnsureChain {
+  const { chainId } = useAccount()
+  const { switchChainAsync } = useSwitchChain()
+
+  async function ensureChain(): Promise<boolean> {
+    if (chainId === sintrop.id) return true
+
+    try {
+      await switchChainAsync({ chainId: sintrop.id })
+      return true
+    } catch {
+      return false
+    }
   }
 
-  return {
-    switchChain,
-    isSuccess
-  }
+  return { ensureChain }
 }

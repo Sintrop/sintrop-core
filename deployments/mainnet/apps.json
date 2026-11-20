@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "regeneration-credit",
+    "name": "Regeneration Credit",
+    "description": {
+      "en": "A peer-to-peer Nature regeneration system: regenerators, inspectors and the community certify the impact of regeneration areas.",
+      "pt": "Um sistema pessoa a pessoa de regeneração da Natureza: regeneradores, inspetores e a comunidade certificam o impacto das áreas em regeneração."
+    },
+    "icon": "https://ipfs.sintrop.com/ipfs/QmRNrVzWETK1xvEFxKC6b1z3uNUsMhSu6VWv91A9cADnqF",
+    "website": "https://regenerationcredit.org",
+    "repository": "https://github.com/Sintrop/core-contracts",
+    "deployments": ["RegenerationCredit/v1"]
+  },
+  {
+    "slug": "regeneration-credit-market",
+    "name": "Regeneration Credit Market",
+    "description": {
+      "en": "Peer-to-peer offers of Regeneration Credits, without custody: the seller confirms the sale and transfers the tokens to the buyer.",
+      "pt": "Ofertas pessoa a pessoa de Créditos de Regeneração, sem custódia: o vendedor confirma a venda e transfere os tokens ao comprador."
+    },
+    "icon": "https://ipfs.sintrop.com/ipfs/QmRNrVzWETK1xvEFxKC6b1z3uNUsMhSu6VWv91A9cADnqF",
+    "website": "https://regenerationcredit.org",
+    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
+    "deployments": ["RCMarket/v1"]
+  },
+  {
+    "slug": "free-education-center",
+    "name": "Free Education Center",
+    "description": {
+      "en": "A decentralized platform to publish and access free educational content.",
+      "pt": "Uma plataforma descentralizada para publicar e acessar conteúdo educativo gratuito."
+    },
+    "icon": "https://ipfs.sintrop.com/ipfs/QmWqnH9dHwPSkVTfTc9DC1gHmm6svYMHMHswxbQa2fKmGU",
+    "website": "https://education.sintrop.com",
+    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
+    "deployments": ["FreeEducationCenter/v1"]
+  },
+  {
+    "slug": "global-plant-catalog",
+    "name": "Global Plant Catalog",
+    "description": {
+      "en": "A global and open catalog of plants and trees registered on the blockchain.",
+      "pt": "Um catálogo global e aberto de plantas e árvores registradas na blockchain."
+    },
+    "icon": "https://ipfs.sintrop.com/ipfs/QmaHPPKadFghQ4Rc7QNqtK23qd8rfj42ujZEvnzvX7s4Rc",
+    "website": null,
+    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
+    "deployments": ["GlobalPlantCatalog/v1"]
+  },
+  {
+    "slug": "humans-peace-treaty",
+    "name": "Humans Peace Treaty",
+    "description": {
+      "en": "Enough violence. Enough war. Sign this pledge if you agree with the Humans Peace Treaty and demand commitment to peace from others.",
+      "pt": "Chega de violência. Chega de guerra. Assine este compromisso se você concorda com o Tratado de Paz dos Humanos e cobre o compromisso com a paz dos outros."
+    },
+    "icon": "https://ipfs.sintrop.com/ipfs/QmbMJsJNx3XXnwCrTpuhzqRnfmTgMD5YNHxzpJru33Tr8K",
+    "website": null,
+    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
+    "deployments": ["HumansPeaceTreaty/v1"]
+  }
+]

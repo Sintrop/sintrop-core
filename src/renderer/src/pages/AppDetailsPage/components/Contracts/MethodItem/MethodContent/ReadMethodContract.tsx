@@ -28,11 +28,13 @@ export function ReadMethodContract({ contract, method, args }: Props): JSX.Eleme
 
   return (
     <div className="flex flex-col">
-      {isLoading && <div className="bg-green-600 w-10 h-10 animate-spin" />}
-      {isError && <p className="text-red-500">{error.message}</p>}
+      {isLoading && (
+        <div className="w-6 h-6 mt-2 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+      )}
+      {isError && <p className="text-red-400 text-sm mt-2 break-words">{error.message}</p>}
 
       {isSuccess && (
-        <div className="flex flex-col p-3 rounded-2xl bg-container-secondary w-fit">
+        <div className="flex flex-col p-3 mt-2 rounded-xl bg-bg border border-border w-full overflow-x-auto">
           {typeof data === 'string' && <p className="text-white">{data}</p>}
 
           {typeof data === 'number' && <p className="text-white">{data}</p>}

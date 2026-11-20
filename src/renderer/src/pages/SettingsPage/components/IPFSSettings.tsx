@@ -1,8 +1,10 @@
 import { JSX, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSettingsContext } from '@renderer/hooks/useSettingsContext'
 import { ModalAddUrl } from './ModalAddUrl'
 
 export function IPFSSettings(): JSX.Element {
+  const { t } = useTranslation()
   const { ipfsApiList, ipfsGatewayList, ipfsApiUrl, ipfsGatewayURL, addUrlToList, changeBaseUrl } =
     useSettingsContext()
   const [changeType, setChangeType] = useState<'api' | 'gateway'>('api')
@@ -23,14 +25,14 @@ export function IPFSSettings(): JSX.Element {
   }
 
   return (
-    <div className="flex flex-col p-3 rounded-2xl bg-card-2 gap-1 w-full">
-      <p className="text-gray-300 text-sm">IPFS</p>
+    <div className="flex flex-col p-6 rounded-2xl bg-card-1 border border-border gap-1 w-full">
+      <p className="text-white font-bold">IPFS</p>
 
       <div className="flex flex-col gap-1 mt-5">
         <label className="text-white text-sm">API</label>
         <select
           value={ipfsApiUrl}
-          className="w-full h-10 px-3 rounded-2xl bg-card-1 text-white"
+          className="w-full h-10 px-3 rounded-xl bg-card-2 border border-border text-white"
           onChange={(e) => changeBaseUrl({ type: 'ipfsApi', url: e.target.value })}
         >
           {ipfsApiList.map((url, index) => (
@@ -42,10 +44,10 @@ export function IPFSSettings(): JSX.Element {
 
         <div className="flex w-full justify-end mt-3">
           <button
-            className="w-fit px-10 h-10 rounded-2xl font-semibold text-white hover:cursor-pointer"
+            className="w-fit px-4 h-9 rounded-xl bg-card-2 border border-border text-sm font-semibold text-white hover:cursor-pointer"
             onClick={() => handleAddUrl('api')}
           >
-            Add URL
+            {t('addUrl')}
           </button>
         </div>
       </div>
@@ -54,7 +56,7 @@ export function IPFSSettings(): JSX.Element {
         <label className="text-white text-sm">Gateway</label>
         <select
           value={ipfsGatewayURL}
-          className="w-full h-10 px-3 rounded-2xl bg-card-1 text-white"
+          className="w-full h-10 px-3 rounded-xl bg-card-2 border border-border text-white"
           onChange={(e) => changeBaseUrl({ type: 'ipfsGateway', url: e.target.value })}
         >
           {ipfsGatewayList.map((url, index) => (
@@ -66,10 +68,10 @@ export function IPFSSettings(): JSX.Element {
 
         <div className="flex w-full justify-end mt-3">
           <button
-            className="w-fit px-10 h-10 rounded-2xl font-semibold text-white hover:cursor-pointer"
+            className="w-fit px-4 h-9 rounded-xl bg-card-2 border border-border text-sm font-semibold text-white hover:cursor-pointer"
             onClick={() => handleAddUrl('gateway')}
           >
-            Add URL
+            {t('addUrl')}
           </button>
         </div>
       </div>

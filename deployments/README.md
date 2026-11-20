@@ -18,6 +18,10 @@ deployments/
 - `RegenerationCredit/v1` lists the 22 contracts of the protocol in `contracts`. Their source code is maintained in [Sintrop/core-contracts](https://github.com/Sintrop/core-contracts).
 - `deployments/localhost` is ignored by git.
 
-## Verify an ImpactApp
+## Apps
 
-To show the source code of an ImpactApp as verified in Sintrop Core, open a Pull Request adding its deployment folder (`deployment.json` and the source code) for each contract address registered in the App Store.
+`mainnet/apps.json` lists the apps shown in Sintrop Core: name, description in English and Portuguese, icon, links and the deployments that compose each app (`<Contract>/v<N>`). The app reads every `deployment.json` automatically, so a new version only needs its folder and the updated reference in `apps.json`.
+
+To add an app, open a Pull Request with the deployment folder of each contract (`deployment.json` and the source code) and its entry in `apps.json`.
+
+The `SintropAppStore` deployment is kept as history: the on-chain App Store is no longer used by Sintrop Core.

@@ -1,8 +1,10 @@
 import { JSX, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSettingsContext } from '@renderer/hooks/useSettingsContext'
 import { ModalAddUrl } from './ModalAddUrl'
 
 export function RpcSettings(): JSX.Element {
+  const { t } = useTranslation()
   const { rpcList, rpcUrl, addUrlToList, changeBaseUrl } = useSettingsContext()
   const [showAddUrl, setShowAddUrl] = useState<boolean>(false)
 
@@ -13,14 +15,14 @@ export function RpcSettings(): JSX.Element {
   }
 
   return (
-    <div className="flex flex-col p-3 rounded-2xl bg-card-2 gap-1 w-full">
-      <p className="text-gray-300 text-sm">RPC</p>
+    <div className="flex flex-col p-6 rounded-2xl bg-card-1 border border-border gap-1 w-full">
+      <p className="text-white font-bold">RPC</p>
 
       <div className="flex flex-col gap-1 mt-5">
         <label className="text-white text-sm">Mainnet</label>
         <select
           value={rpcUrl}
-          className="w-full h-10 px-3 rounded-2xl bg-card-1 text-white"
+          className="w-full h-10 px-3 rounded-xl bg-card-2 border border-border text-white"
           onChange={(e) => changeBaseUrl({ type: 'rpc', url: e.target.value })}
         >
           {rpcList.map((url, index) => (
@@ -32,10 +34,10 @@ export function RpcSettings(): JSX.Element {
 
         <div className="flex w-full justify-end mt-3">
           <button
-            className="w-fit px-10 h-10 rounded-2xl font-semibold text-white hover:cursor-pointer"
+            className="w-fit px-4 h-9 rounded-xl bg-card-2 border border-border text-sm font-semibold text-white hover:cursor-pointer"
             onClick={() => setShowAddUrl(true)}
           >
-            Add URL
+            {t('addUrl')}
           </button>
         </div>
       </div>

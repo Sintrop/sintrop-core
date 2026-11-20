@@ -51,13 +51,12 @@ export function IpfsPage(): JSX.Element {
   }
 
   return (
-    <ScreenPage pageTitle="IPFS">
-      <div className="p-3 rounded-2xl bg-card-2 w-[500px] gap-5 flex flex-col">
-        <p className="text-gray-300">{t('ipfs.uploadFileToIPFS')}</p>
-        <p className="text-white">{t('ipfs.description')}</p>
+    <ScreenPage pageTitle="IPFS" subtitle={t('ipfs.uploadFileToIPFS')}>
+      <div className="p-6 rounded-2xl bg-card-1 border border-border max-w-[640px] gap-5 flex flex-col">
+        <p className="text-gray-200">{t('ipfs.description')}</p>
         <div className="flex items-center gap-5">
           <button
-            className="px-10 h-10 rounded-2xl w-fit bg-blue-500 text-white hover:cursor-pointer"
+            className="px-4 h-10 rounded-xl w-fit bg-card-2 border border-border text-white text-sm font-semibold hover:cursor-pointer"
             onClick={handleSelectFile}
           >
             {t('ipfs.selectFile')}
@@ -74,11 +73,15 @@ export function IpfsPage(): JSX.Element {
         </div>
 
         <button
-          className="flex items-center justify-center bg-green-primary rounded-2xl text-white h-10 hover:cursor-pointer disabled:cursor-default disabled:opacity-40 w-[300px]"
+          className="flex items-center justify-center bg-green-primary hover:bg-green-hover rounded-xl text-white font-semibold h-10 hover:cursor-pointer disabled:cursor-default disabled:opacity-40 w-[240px]"
           onClick={handleUpload}
           disabled={!file || file.length === 0 || loading}
         >
-          {loading ? <div className="w-7 h-7 bg-blue-500 animate-spin" /> : t('ipfs.upload')}
+          {loading ? (
+            <div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin" />
+          ) : (
+            t('ipfs.upload')
+          )}
         </button>
 
         {hash !== '' && (
@@ -87,7 +90,7 @@ export function IpfsPage(): JSX.Element {
               <p className="text-white">HASH: </p>
               <p className="text-white font-semibold max-w-[80%] truncate text-ellipsis">{hash}</p>
               <button className="hover:cursor-pointer ml-5" onClick={handleCopyHash}>
-                <FaRegCopy size={25} color="white" />
+                <FaRegCopy size={18} color="white" />
               </button>
             </div>
 
@@ -97,7 +100,7 @@ export function IpfsPage(): JSX.Element {
                 {ipfsGatewayURL}/ipfs/{hash}
               </p>
               <button className="hover:cursor-pointer ml-5" onClick={handleCopyUrl}>
-                <FaRegCopy size={25} color="white" />
+                <FaRegCopy size={18} color="white" />
               </button>
             </div>
           </div>

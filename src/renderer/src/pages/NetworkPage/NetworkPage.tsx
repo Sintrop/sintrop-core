@@ -1,12 +1,13 @@
-import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { JSX } from 'react'
-import { Stats } from './components/Stats'
+import { useTranslation } from 'react-i18next'
+import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { NetworkData } from './components/NetworkData'
 
 export function NetworkPage(): JSX.Element {
+  const { t } = useTranslation()
+
   return (
-    <ScreenPage pageTitle="Network">
-      <Stats />
+    <ScreenPage pageTitle={t('menu.network')}>
       <NetworkData />
     </ScreenPage>
   )

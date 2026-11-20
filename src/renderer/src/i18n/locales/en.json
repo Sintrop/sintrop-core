@@ -1,73 +1,91 @@
 {
-  "header": {
-    "connectWallet": "Connect wallet"
+  "menu": {
+    "overview": "Overview",
+    "apps": "Apps",
+    "network": "Network",
+    "ipfs": "IPFS",
+    "settings": "Settings"
   },
-  "infoBar": {
-    "currentBlock": "Current block",
-    "gasPrice": "Gas price"
+  "header": {
+    "connectWallet": "Connect wallet",
+    "connecting": "Connecting...",
+    "disconnect": "Disconnect"
   },
   "overview": {
     "title": "Overview",
+    "subtitle": "Verified contracts of the Sintrop network and your wallet in one place.",
     "balance": "Balance",
     "lastUpdate": "Last update",
-    "youAreNotConnected": "You are not connected",
-    "sendTransaction": "Send transaction",
-    "typeHere": "Type here",
-    "to": "To",
-    "value": "Value",
-    "insufficientBalance": "Insufficient Balance",
-    "send": "Send"
+    "connectToSeeBalance": "Connect your wallet to see your balance.",
+    "sendTransaction": "Send SIN",
+    "to": "Recipient address",
+    "value": "Amount",
+    "invalidAddress": "Invalid address",
+    "insufficientBalance": "Insufficient balance",
+    "send": "Send",
+    "connectToSend": "Connect your wallet to send",
+    "verifiedApps": "Verified apps",
+    "verifiedContracts": "Verified contracts",
+    "seeAll": "See all"
   },
-  "appStore": {
-    "registerNewApp": "Register new app",
-    "registerApp": "Register app",
-    "name": "Name",
-    "description": "Description",
-    "iconURL": "Icon URL",
-    "repositoryURL": "Repository URL",
-    "externalLink": "External link",
-    "contracts": "Contracts",
-    "typeHere": "Type here",
-    "typeAddressHere": "Type address here",
-    "addContract": "Add contract"
+  "apps": {
+    "title": "Apps",
+    "subtitle": "Applications whose contracts have verified source code in the Sintrop Core repository.",
+    "verifiedContracts_one": "{{count}} verified contract",
+    "verifiedContracts_other": "{{count}} verified contracts",
+    "howToVerify": "To add an app, open a Pull Request in the Sintrop Core repository with the deployment folder of each contract (address, ABI and source code) and its entry in deployments/mainnet/apps.json."
   },
   "appDetails": {
-    "title": "App details",
-    "linkCopiedToClipboard": "Link copied to clipboard",
-    "votesDown": "Negative votes",
-    "votesUp": "Positive votes",
-    "clickToVote": "Click to vote",
-    "repositoryURL": "Repository URL",
-    "externalLink": "External link",
+    "notFound": "App not found",
+    "notFoundDescription": "This app is not in the list of verified apps.",
+    "website": "Website",
+    "repository": "Repository",
     "contracts": "Contracts",
-    "impactApp": "Impact app",
-    "notVerified": "Not verified",
-    "sourceCodeVerified": "Source code verified",
-    "youAreNotConnected": "You are not connected"
+    "searchContract": "Search by name or address",
+    "sourceCodeVerified": "Verified source code",
+    "sourceCode": "Source code",
+    "copyAddress": "Copy address",
+    "openInExplorer": "Open in the explorer",
+    "deployedAt": "deployed on",
+    "methods_one": "{{count}} method",
+    "methods_other": "{{count}} methods",
+    "read": "Read",
+    "write": "Write"
   },
   "network": {
     "currentBlock": "Current block",
     "gasPrice": "Gas price",
     "chainId": "Chain ID",
-    "blockExplorer": "Block explorer"
+    "blockExplorer": "Block explorer",
+    "currency": "Currency"
   },
   "ipfs": {
-    "uploadFileToIPFS": "Upload file to IPFS",
-    "description": "Use IPFS to hash and store files. Upload a photo or document and get back a unique hash identifier to store at the blockchain.",
+    "uploadFileToIPFS": "Upload files to IPFS",
+    "description": "Use IPFS to hash and store files. Upload a photo or document and get a unique hash to store on the blockchain.",
     "hashCopiedToClipboard": "Hash copied to clipboard",
     "urlCopiedToClipboard": "URL copied to clipboard",
-    "errorOnUploadFile": "Error on upload file",
+    "errorOnUploadFile": "Error uploading the file",
     "selectFile": "Select file",
     "upload": "Upload"
   },
   "txLoading": {
     "confirmInYourWallet": "Confirm in your wallet",
     "processingTransaction": "Processing transaction",
-    "transactionCompletedSuccessfully": "Transaction Completed Successfully",
+    "transactionCompletedSuccessfully": "Transaction completed successfully",
     "transactionHash": "Transaction hash",
     "continue": "Continue",
-    "errorOnExecuteTransaction": "Error on execute transaction",
+    "errorOnExecuteTransaction": "Error executing the transaction",
     "close": "Close",
     "copiedToClipboard": "Copied to clipboard"
-  }
+  },
+  "settings": "Settings",
+  "today": "today",
+  "getInfo": "Read",
+  "write": "Execute",
+  "typeHere": "Type here",
+  "addParameters": "Add parameters",
+  "typeHereAndClickAddButtonToAddParameters": "Type the values and click the add button to add the parameters",
+  "typeAnValidUrl": "Type a valid URL",
+  "theUrlCanNotEndWith/": "The URL can not end with /",
+  "addUrl": "Add URL"
 }

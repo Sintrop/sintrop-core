@@ -1,64 +1,72 @@
 {
-  "header": {
-    "connectWallet": "Conectar carteira"
+  "menu": {
+    "overview": "Visão geral",
+    "apps": "Apps",
+    "network": "Rede",
+    "ipfs": "IPFS",
+    "settings": "Configurações"
   },
-  "infoBar": {
-    "currentBlock": "Bloco atual",
-    "gasPrice": "Gas price"
+  "header": {
+    "connectWallet": "Conectar carteira",
+    "connecting": "Conectando...",
+    "disconnect": "Desconectar"
   },
   "overview": {
     "title": "Visão geral",
+    "subtitle": "Os contratos verificados da rede Sintrop e a sua carteira em um só lugar.",
     "balance": "Saldo",
     "lastUpdate": "Última atualização",
-    "youAreNotConnected": "Você não está conectado",
-    "sendTransaction": "Enviar transação",
-    "typeHere": "Digite aqui",
-    "to": "Para",
+    "connectToSeeBalance": "Conecte sua carteira para ver o saldo.",
+    "sendTransaction": "Enviar SIN",
+    "to": "Endereço do destinatário",
     "value": "Valor",
+    "invalidAddress": "Endereço inválido",
     "insufficientBalance": "Saldo insuficiente",
-    "send": "Enviar"
+    "send": "Enviar",
+    "connectToSend": "Conecte sua carteira para enviar",
+    "verifiedApps": "Apps verificados",
+    "verifiedContracts": "Contratos verificados",
+    "seeAll": "Ver todos"
   },
-  "appStore": {
-    "registerNewApp": "Registrar novo app",
-    "registerApp": "Registrar app",
-    "name": "Nome",
-    "description": "Descrição",
-    "iconURL": "URL do ícone",
-    "repositoryURL": "URL do repositório",
-    "externalLink": "Link externo",
-    "contracts": "Contratos",
-    "typeHere": "Digite aqui",
-    "typeAddressHere": "Digite o endereço aqui",
-    "addContract": "Add. contrato"
+  "apps": {
+    "title": "Apps",
+    "subtitle": "Aplicações cujos contratos têm o código-fonte verificado no repositório do Sintrop Core.",
+    "verifiedContracts_one": "{{count}} contrato verificado",
+    "verifiedContracts_other": "{{count}} contratos verificados",
+    "howToVerify": "Para adicionar um app, abra um Pull Request no repositório do Sintrop Core com a pasta de deployment de cada contrato (endereço, ABI e código-fonte) e o registro dele em deployments/mainnet/apps.json."
   },
   "appDetails": {
-    "title": "Detalhes do app",
-    "linkCopiedToClipboard": "Link copiado para à área de transferência",
-    "votesDown": "Votos negativos",
-    "votesUp": "Votos positivoes",
-    "clickToVote": "Clique para votar",
-    "repositoryURL": "URL do repositório",
-    "externalLink": "Link externo",
+    "notFound": "App não encontrado",
+    "notFoundDescription": "Este app não está na lista de apps verificados.",
+    "website": "Site",
+    "repository": "Repositório",
     "contracts": "Contratos",
-    "impactApp": "App de impacto",
-    "notVerified": "Não verificado",
-    "sourceCodeVerified": "Código fonte verificado",
-    "youAreNotConnected": "Você não está conectado"
+    "searchContract": "Buscar por nome ou endereço",
+    "sourceCodeVerified": "Código-fonte verificado",
+    "sourceCode": "Código-fonte",
+    "copyAddress": "Copiar endereço",
+    "openInExplorer": "Abrir no explorador",
+    "deployedAt": "publicado em",
+    "methods_one": "{{count}} função",
+    "methods_other": "{{count}} funções",
+    "read": "Leitura",
+    "write": "Escrita"
   },
   "network": {
     "currentBlock": "Bloco atual",
-    "gasPrice": "Gas price",
+    "gasPrice": "Preço do gas",
     "chainId": "ID da rede",
-    "blockExplorer": "Explorador de blocos"
+    "blockExplorer": "Explorador de blocos",
+    "currency": "Moeda"
   },
   "ipfs": {
-    "uploadFileToIPFS": "Upload de arquivos para o IPFS",
-    "description": "Use o IPFS para fazer hash e armazenar arquivos. Carregue uma foto ou documento e receba um identificador de hash exclusivo para armazenar no blockchain..",
-    "hashCopiedToClipboard": "Hash copiado para à área de transferência",
-    "urlCopiedToClipboard": "URL copiado para à área de transferência",
-    "errorOnUploadFile": "Erro ao fazer o upload do arquivo",
+    "uploadFileToIPFS": "Enviar arquivos para o IPFS",
+    "description": "Use o IPFS para gerar o hash e armazenar arquivos. Envie uma foto ou documento e receba um hash único para registrar na blockchain.",
+    "hashCopiedToClipboard": "Hash copiado para a área de transferência",
+    "urlCopiedToClipboard": "URL copiada para a área de transferência",
+    "errorOnUploadFile": "Erro ao enviar o arquivo",
     "selectFile": "Selecionar arquivo",
-    "upload": "Upload"
+    "upload": "Enviar"
   },
   "txLoading": {
     "confirmInYourWallet": "Confirme em sua carteira",
@@ -68,6 +76,16 @@
     "continue": "Continuar",
     "errorOnExecuteTransaction": "Erro ao realizar a transação",
     "close": "Fechar",
-    "copiedToClipboard": "Copiado para à área de transferência"
-  }
+    "copiedToClipboard": "Copiado para a área de transferência"
+  },
+  "settings": "Configurações",
+  "today": "hoje",
+  "getInfo": "Consultar",
+  "write": "Executar",
+  "typeHere": "Digite aqui",
+  "addParameters": "Adicionar parâmetros",
+  "typeHereAndClickAddButtonToAddParameters": "Digite os valores e clique no botão de adicionar para incluir os parâmetros",
+  "typeAnValidUrl": "Digite uma URL válida",
+  "theUrlCanNotEndWith/": "A URL não pode terminar com /",
+  "addUrl": "Adicionar URL"
 }

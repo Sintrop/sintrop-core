@@ -9,7 +9,7 @@ export function SettingsPage(): JSX.Element {
 
   return (
     <ScreenPage pageTitle={t('settings')}>
-      <div className="flex flex-col w-[500px] gap-5 pb-10">
+      <div className="flex flex-col max-w-[640px] gap-5">
         <RpcSettings />
         <IPFSSettings />
       </div>
