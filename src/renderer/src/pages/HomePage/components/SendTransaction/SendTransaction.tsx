@@ -1,9 +1,9 @@
 import { FormEvent, JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isAddress, parseEther } from 'viem'
-import { useAccount, useBalance, useSendTransaction, useWaitForTransactionReceipt } from 'wagmi'
+import { useAccount, useBalance, useWaitForTransactionReceipt } from 'wagmi'
 import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
-import { useEnsureChain } from '@renderer/hooks/useChainSwitch'
+import { useSendTransaction } from '@renderer/hooks/useSintropTransaction'
 
 export function SendTransaction(): JSX.Element {
   const { t } = useTranslation()
@@ -13,7 +13,6 @@ export function SendTransaction(): JSX.Element {
 
   const { address, isConnected } = useAccount()
   const { data } = useBalance({ address })
-  const { ensureChain } = useEnsureChain()
   const { data: hash, sendTransaction, isPending, isError, error } = useSendTransaction()
   const {
     isLoading,
@@ -27,16 +26,10 @@ export function SendTransaction(): JSX.Element {
   const insufficientBalance = parseFloat(value) > balance
   const invalidAddress = to.trim() !== '' && !isAddress(to.trim())
 
-  async function handleSendTransaction(e: FormEvent<HTMLFormElement>): Promise<void> {
+  function handleSendTransaction(e: FormEvent<HTMLFormElement>): void {
     e.preventDefault()
 
     setDisplayLoadingTx(true)
-
-    if (!(await ensureChain())) {
-      setDisplayLoadingTx(false)
-      return
-    }
-
     sendTransaction({ to: to.trim() as `0x${string}`, value: parseEther(value) })
   }
 

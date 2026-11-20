@@ -2,7 +2,16 @@ import { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { IconType } from 'react-icons'
-import { MdApps, MdCloudUpload, MdDashboard, MdHub, MdSettings } from 'react-icons/md'
+import {
+  MdAccountBalanceWallet,
+  MdApps,
+  MdCloudUpload,
+  MdDashboard,
+  MdHub,
+  MdMemory,
+  MdSearch,
+  MdSettings
+} from 'react-icons/md'
 import LogoSintrop from '../../assets/images/white-logo.png'
 
 export function SideMenu(): JSX.Element {
@@ -20,8 +29,11 @@ export function SideMenu(): JSX.Element {
 
       <nav className="flex-1 flex flex-col gap-1 px-3 py-4">
         <NavItem icon={MdDashboard} label={t('menu.overview')} path="/" />
+        <NavItem icon={MdSearch} label={t('menu.explorer')} path="/explorer" />
         <NavItem icon={MdApps} label={t('menu.apps')} path="/apps" />
         <NavItem icon={MdHub} label={t('menu.network')} path="/network" />
+        <NavItem icon={MdAccountBalanceWallet} label={t('menu.myTokens')} path="/my-tokens" />
+        <NavItem icon={MdMemory} label={t('menu.mining')} path="/mining" />
         <NavItem icon={MdCloudUpload} label={t('menu.ipfs')} path="/ipfs" />
       </nav>
 

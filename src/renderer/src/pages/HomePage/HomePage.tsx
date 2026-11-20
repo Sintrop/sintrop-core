@@ -17,7 +17,7 @@ export function HomePage(): JSX.Element {
 
   return (
     <ScreenPage pageTitle={t('overview.title')} subtitle={t('overview.subtitle')}>
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label={t('network.currentBlock')}
           value={blockNumber ? Intl.NumberFormat('pt-BR').format(blockNumber) : '-'}
@@ -30,7 +30,7 @@ export function HomePage(): JSX.Element {
         <StatCard label={t('overview.verifiedContracts')} value={String(verifiedContractsCount)} />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Balance />
         <SendTransaction />
       </div>
@@ -46,7 +46,7 @@ export function HomePage(): JSX.Element {
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {apps.slice(0, 3).map((app) => (
             <AppCard key={app.slug} app={app} />
           ))}

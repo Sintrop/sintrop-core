@@ -1,6 +1,6 @@
 # Sintrop Core contracts
 
-Source code, tests and deploy scripts of the contracts published on the Sintrop network: the App Store, the example ImpactApps and the Regeneration Credit market.
+Source code, tests and deploy scripts of the contracts published on the Sintrop network: the Humans Peace Treaty and the Regeneration Credit market. Contracts that are no longer maintained keep their published versions in `deployments/`.
 
 The protocol contracts of the Regeneration Credit are maintained in [Sintrop/core-contracts](https://github.com/Sintrop/core-contracts).
 

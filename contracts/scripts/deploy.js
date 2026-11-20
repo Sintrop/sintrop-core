@@ -5,9 +5,6 @@
 // will compile your contracts, add the Hardhat Runtime Environment's members to the
 // global scope, and execute the script.
 const hre = require("hardhat");
-const educationCenterDeploy = require("../migrations/1_educationCenter.deploy.js");
-const sintropAppStoreDeploy = require("../migrations/2_sintropAppStore.deploy.js");
-const globalPlantCatalogDeploy = require("../migrations/3_globalPlantCatalog.js");
 const humansPeaceTreatyDeploy = require("../migrations/5_humansPeaceTreaty.js");
 const rcMarketDeploy = require("../migrations/7_rcMarket.js");
 
@@ -34,9 +31,6 @@ async function startDeployAlert() {
 async function main() {
   await startDeployAlert();
 
-  // await educationCenterDeploy();
-  // await sintropAppStoreDeploy();
-  // await globalPlantCatalogDeploy();
   // await humansPeaceTreatyDeploy();
   // await rcMarketDeploy();
 

@@ -5,6 +5,7 @@ import { SideMenu } from '../SideMenu/SideMenu'
 import { NetworkStatus } from './components/NetworkStatus'
 import { LanguageSwitch } from './components/LanguageSwitch'
 import { ConnectButton } from './components/ConnectButton'
+import { Search } from '@renderer/explorer/components/Search'
 
 interface Props {
   pageTitle: string
@@ -22,9 +23,14 @@ export function ScreenPage({ children, pageTitle, subtitle, showBack }: Props): 
 
       <div className="ml-[248px] flex flex-col min-h-screen">
         <header className="h-16 sticky top-0 z-10 bg-bg/90 backdrop-blur border-b border-border flex items-center justify-between px-8 shrink-0">
-          <NetworkStatus />
+          <div className="flex items-center gap-6 min-w-0 flex-1">
+            <NetworkStatus />
+            <div className="w-full max-w-[420px] min-w-[220px]">
+              <Search />
+            </div>
+          </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0 ml-4">
             <LanguageSwitch />
             <ConnectButton />
           </div>

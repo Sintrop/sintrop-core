@@ -82,6 +82,9 @@ function contractsOf(reference: string): AppContract[] {
   return [{ name: deployment.name, address: deployment.address, abi: deployment.abi, ...common }]
 }
 
+/** Every contract published on the network, including versions no longer listed as apps. */
+export const deployedContracts: AppContract[] = Object.keys(deployments).flatMap(contractsOf)
+
 export const apps: ImpactApp[] = appsMetadata.map((app) => ({
   ...app,
   contracts: app.deployments.flatMap(contractsOf)

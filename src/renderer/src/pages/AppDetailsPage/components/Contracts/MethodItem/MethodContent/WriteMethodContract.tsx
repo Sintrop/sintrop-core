@@ -1,9 +1,8 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { JSX, useEffect, useState } from 'react'
 import { ContractListProps, MethodAbiProps } from '@renderer/types/contract'
-import { useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
+import { useWaitForTransactionReceipt } from 'wagmi'
 import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
-import { useEnsureChain } from '@renderer/hooks/useChainSwitch'
+import { useWriteContract } from '@renderer/hooks/useSintropTransaction'
 
 interface Props {
   method: MethodAbiProps
@@ -12,7 +11,6 @@ interface Props {
 }
 
 export function WriteMethodContract({ contract, method, args }: Props): JSX.Element {
-  const { ensureChain } = useEnsureChain()
   const { writeContract, data: hash, isError, isPending, error } = useWriteContract()
   const {
     isLoading,
@@ -24,24 +22,14 @@ export function WriteMethodContract({ contract, method, args }: Props): JSX.Elem
   const [displayLoadingTx, setDisplayLoadingTx] = useState(false)
 
   useEffect(() => {
-    async function write(): Promise<void> {
-      setDisplayLoadingTx(true)
+    setDisplayLoadingTx(true)
 
-      if (!(await ensureChain())) {
-        setDisplayLoadingTx(false)
-        return
-      }
-
-      writeContract({
-        //@ts-ignore
-        address: contract.address,
-        abi: contract?.abi,
-        functionName: method.name,
-        args
-      })
-    }
-
-    write()
+    writeContract({
+      address: contract.address,
+      abi: contract?.abi,
+      functionName: method.name,
+      args
+    })
   }, [])
 
   function transactionSuccess(): void {

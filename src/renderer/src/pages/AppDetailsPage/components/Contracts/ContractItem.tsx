@@ -10,7 +10,7 @@ import {
 } from 'react-icons/md'
 import { AppContract } from '@renderer/data/apps'
 import { MethodAbiProps } from '@renderer/types/contract'
-import { sintrop } from '@renderer/chains/sintrop'
+import { Link } from 'react-router-dom'
 import { MethodItem } from './MethodItem/MethodItem'
 
 interface Props {
@@ -59,15 +59,13 @@ export function ContractItem({ contract }: Props): JSX.Element {
             >
               {copied ? <MdCheck size={16} className="text-accent" /> : <MdContentCopy size={14} />}
             </button>
-            <a
-              href={`${sintrop.blockExplorers.default.url}/address/${contract.address}`}
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              to={`/explorer/address/${contract.address}`}
               title={t('appDetails.openInExplorer')}
               className="hover:text-white"
             >
               <MdOpenInNew size={15} />
-            </a>
+            </Link>
           </div>
         </div>
 

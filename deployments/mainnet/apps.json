@@ -24,30 +24,6 @@
     "deployments": ["RCMarket/v1"]
   },
   {
-    "slug": "free-education-center",
-    "name": "Free Education Center",
-    "description": {
-      "en": "A decentralized platform to publish and access free educational content.",
-      "pt": "Uma plataforma descentralizada para publicar e acessar conteúdo educativo gratuito."
-    },
-    "icon": "https://ipfs.sintrop.com/ipfs/QmWqnH9dHwPSkVTfTc9DC1gHmm6svYMHMHswxbQa2fKmGU",
-    "website": "https://education.sintrop.com",
-    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
-    "deployments": ["FreeEducationCenter/v1"]
-  },
-  {
-    "slug": "global-plant-catalog",
-    "name": "Global Plant Catalog",
-    "description": {
-      "en": "A global and open catalog of plants and trees registered on the blockchain.",
-      "pt": "Um catálogo global e aberto de plantas e árvores registradas na blockchain."
-    },
-    "icon": "https://ipfs.sintrop.com/ipfs/QmaHPPKadFghQ4Rc7QNqtK23qd8rfj42ujZEvnzvX7s4Rc",
-    "website": null,
-    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
-    "deployments": ["GlobalPlantCatalog/v1"]
-  },
-  {
     "slug": "humans-peace-treaty",
     "name": "Humans Peace Treaty",
     "description": {

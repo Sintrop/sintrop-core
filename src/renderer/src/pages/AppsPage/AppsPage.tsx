@@ -9,7 +9,7 @@ export function AppsPage(): JSX.Element {
 
   return (
     <ScreenPage pageTitle={t('apps.title')} subtitle={t('apps.subtitle')}>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {apps.map((app) => (
           <AppCard key={app.slug} app={app} />
         ))}
