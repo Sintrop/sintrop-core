@@ -1,10 +1,10 @@
-import { SEQUOIA_APP_STORE_ABI } from '@renderer/abis'
+import { APP_STORE_ABI } from '@renderer/abis'
 import { AppProps } from '@renderer/types/app'
-import { APP_STORE_ADDRESS, SEQUOIA_APP_STORE_ADDRESS } from '@renderer/variables'
+import { APP_STORE_ADDRESS } from '@renderer/variables'
 import { JSX } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatUnits } from 'viem'
-import { useChainId, useReadContract } from 'wagmi'
+import { useReadContract } from 'wagmi'
 import { Icon } from '../Icon/Icon'
 
 interface Props {
@@ -14,10 +14,9 @@ interface Props {
 }
 export function AppItem({ store, appId, onlyImpactApp }: Props): JSX.Element {
   const navigate = useNavigate()
-  const chainId = useChainId()
   const { data } = useReadContract({
-    address: chainId === 250225 ? APP_STORE_ADDRESS : SEQUOIA_APP_STORE_ADDRESS,
-    abi: chainId === 250225 ? SEQUOIA_APP_STORE_ABI : SEQUOIA_APP_STORE_ABI,
+    address: APP_STORE_ADDRESS,
+    abi: APP_STORE_ABI,
     functionName: 'getImpactApp',
     args: [appId]
   })

@@ -22,7 +22,7 @@ npx hardhat test
 
 1. Uncomment the target network in `hardhat.config.js` and set `PRIVATE_KEY_ACCOUNT_TO_DEPLOY` in `.env`.
 2. Uncomment the deploy calls in `scripts/deploy.js`.
-3. Run `npm run deploy:mainnet` or `npm run deploy:sequoia`.
+3. Run `npm run deploy:mainnet`.
 
 Each deployed contract is saved in `../deployments/<network>/<Contract>/v<N>/`, with its address, ABI and source code. The next deploy of the same contract creates `v<N+1>`.
 

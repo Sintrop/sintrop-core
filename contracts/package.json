@@ -12,8 +12,7 @@
     "solhint": "./node_modules/.bin/solhint -f table contracts/**/**/*.sol",
     "prettier:solidity": "./node_modules/.bin/prettier --write contracts/**/**/*.sol",
     "prettier:sol": "./node_modules/.bin/prettier --write contracts/**/**/*.sol",
-    "prettier:js": "./node_modules/.bin/prettier --write test/**/**/*.js",
-    "deploy:sequoia": "npx hardhat run --network sequoia scripts/deploy.js"
+    "prettier:js": "./node_modules/.bin/prettier --write test/**/**/*.js"
   },
   "keywords": [],
   "author": "",

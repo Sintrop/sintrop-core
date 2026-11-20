@@ -4,7 +4,6 @@ import { SideMenu } from '../SideMenu/SideMenu'
 import { PageTitle } from '../PageTitle/PageTitle'
 import { InfoBar } from './components/InfoBar'
 import { NavBtns } from './components/NavBtns'
-import { useChainId } from 'wagmi'
 
 interface Props {
   pageTitle: string
@@ -12,8 +11,6 @@ interface Props {
 }
 
 export function ScreenPage({ children, pageTitle }: Props): JSX.Element {
-  const chainId = useChainId()
-
   return (
     <>
       <Header />
@@ -28,12 +25,6 @@ export function ScreenPage({ children, pageTitle }: Props): JSX.Element {
             <div className="flex flex-col gap-1">
               <NavBtns />
               <PageTitle title={pageTitle} />
-
-              {chainId === 1600 && (
-                <div className="px-10 h-10 rounded-2xl border border-red-500 flex items-center w-fit mt-3">
-                  <p className="text-red-500">Sequoia Testnet</p>
-                </div>
-              )}
             </div>
             {children}
           </div>

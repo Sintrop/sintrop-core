@@ -1,16 +1,15 @@
 import { JSX } from 'react'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
-import { useChainId, useReadContract } from 'wagmi'
+import { useReadContract } from 'wagmi'
 import { AppItem } from '@renderer/components/AppItem/AppItem'
-import { APP_STORE_ADDRESS, SEQUOIA_APP_STORE_ADDRESS } from '@renderer/variables'
-import { APP_STORE_ABI, SEQUOIA_APP_STORE_ABI } from '@renderer/abis'
+import { APP_STORE_ADDRESS } from '@renderer/variables'
+import { APP_STORE_ABI } from '@renderer/abis'
 import { formatUnits } from 'viem'
 
 export function ImpactAppsPage(): JSX.Element {
-  const chainId = useChainId()
   const { data, isLoading } = useReadContract({
-    address: chainId === 250225 ? APP_STORE_ADDRESS : SEQUOIA_APP_STORE_ADDRESS,
-    abi: chainId === 250225 ? APP_STORE_ABI : SEQUOIA_APP_STORE_ABI,
+    address: APP_STORE_ADDRESS,
+    abi: APP_STORE_ABI,
     functionName: 'impactAppsCount'
   })
 

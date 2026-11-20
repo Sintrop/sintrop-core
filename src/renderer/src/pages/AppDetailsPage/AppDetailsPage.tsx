@@ -1,9 +1,9 @@
 import { JSX, useState } from 'react'
-import { useChainId, useReadContract, useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
+import { useReadContract, useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
 import { useParams } from 'react-router-dom'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
-import { APP_STORE_ADDRESS, SEQUOIA_APP_STORE_ADDRESS } from '@renderer/variables'
-import { SEQUOIA_APP_STORE_ABI } from '@renderer/abis'
+import { APP_STORE_ADDRESS } from '@renderer/variables'
+import { APP_STORE_ABI } from '@renderer/abis'
 import { useTranslation } from 'react-i18next'
 import { formatUnits } from 'viem'
 import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
@@ -15,10 +15,9 @@ import { useSwitchChain } from '@renderer/hooks/useChainSwitch'
 export function AppDetailsPage(): JSX.Element {
   const { t } = useTranslation()
   const { appId } = useParams()
-  const chainId = useChainId()
 
-  const addressToUse = chainId === 250225 ? APP_STORE_ADDRESS : SEQUOIA_APP_STORE_ADDRESS
-  const abiToUse = chainId === 250225 ? SEQUOIA_APP_STORE_ABI : SEQUOIA_APP_STORE_ABI
+  const addressToUse = APP_STORE_ADDRESS
+  const abiToUse = APP_STORE_ABI
   const {
     data,
     refetch,

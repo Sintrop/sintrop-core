@@ -25,10 +25,6 @@ module.exports = {
     //   url: "https://rpc.sintrop.com",
     //   accounts: [privateKey],
     // },
-    // sequoia: {
-    //   url: "https://sequoiarpc.sintrop.com",
-    //   accounts: [privateKey],
-    // }
   },
   sourcify: {
     enabled: false,

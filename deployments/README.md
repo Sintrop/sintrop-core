@@ -4,7 +4,7 @@ Contracts published on the Sintrop networks. Each folder holds one published ver
 
 ```
 deployments/
-  <network>/             mainnet (chain 250225) or sequoia (testnet, chain 1600)
+  <network>/             mainnet (Sintrop network, chain 250225)
     <Contract>/
       v1/
         deployment.json  name, version, network, chainId, address, deployedAt, source, abi

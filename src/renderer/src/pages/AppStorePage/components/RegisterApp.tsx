@@ -1,12 +1,12 @@
-import { SEQUOIA_APP_STORE_ABI } from '@renderer/abis'
+import { APP_STORE_ABI } from '@renderer/abis'
 import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
 import { useSwitchChain } from '@renderer/hooks/useChainSwitch'
-import { APP_STORE_ADDRESS, SEQUOIA_APP_STORE_ADDRESS } from '@renderer/variables'
+import { APP_STORE_ADDRESS } from '@renderer/variables'
 import { JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaTrash } from 'react-icons/fa'
 import { MdClose } from 'react-icons/md'
-import { useChainId, useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
+import { useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
 
 export function RegisterApp(): JSX.Element {
   const { t } = useTranslation()
@@ -21,7 +21,6 @@ export function RegisterApp(): JSX.Element {
 
   const [displayLoadingTx, setDisplayLoadingTx] = useState(false)
 
-  const chainId = useChainId()
   const { switchChain, isSuccess: isSuccessSwitch } = useSwitchChain()
   const { writeContract, data: hash, isPending, error, isError } = useWriteContract()
   const {
@@ -63,8 +62,8 @@ export function RegisterApp(): JSX.Element {
     }
 
     writeContract({
-      address: chainId === 250225 ? APP_STORE_ADDRESS : SEQUOIA_APP_STORE_ADDRESS,
-      abi: chainId === 250225 ? SEQUOIA_APP_STORE_ABI : SEQUOIA_APP_STORE_ABI,
+      address: APP_STORE_ADDRESS,
+      abi: APP_STORE_ABI,
       functionName: 'registerImpactApp',
       args: [name, description, icon, repositoryUrl, externalLink, contracts]
     })

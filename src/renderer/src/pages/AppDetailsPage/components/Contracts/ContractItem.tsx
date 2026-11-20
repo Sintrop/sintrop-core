@@ -2,7 +2,6 @@
 import { impactAppsList } from '@renderer/data/impactAppsList'
 import { ContractListProps, MethodAbiProps } from '@renderer/types/contract'
 import { JSX, useEffect, useState } from 'react'
-import { useChainId } from 'wagmi'
 import { MethodItem } from './MethodItem/MethodItem'
 import { useTranslation } from 'react-i18next'
 import { FaChevronDown, FaChevronUp } from 'react-icons/fa6'
@@ -15,8 +14,6 @@ interface Props {
 
 export function ContractItem({ address, appId }: Props): JSX.Element {
   const { t } = useTranslation()
-  const chainId = useChainId()
-  const mainnet = chainId === 250225
 
   const [contract, setContract] = useState({})
   const [methods, setMethods] = useState<MethodAbiProps[]>([])
@@ -24,7 +21,7 @@ export function ContractItem({ address, appId }: Props): JSX.Element {
   const [contractName, setContractName] = useState<string | null>(null)
 
   useEffect(() => {
-    const app = impactAppsList.find((app) => app.id === appId && app.mainnet === mainnet)
+    const app = impactAppsList.find((app) => app.id === appId)
     if (app) {
       const contractData = app.contracts.find((contract) => contract.address === address)
       if (contractData) {
