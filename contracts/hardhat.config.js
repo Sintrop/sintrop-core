@@ -21,6 +21,9 @@ module.exports = {
           evmVersion: "paris",
         },
       },
+      // Sinswap: the original settings of Uniswap v2 core (0.5.16) and periphery (0.6.6)
+      { version: "0.5.16", settings: { optimizer: { enabled: true, runs: 999999 }, evmVersion: "istanbul" } },
+      { version: "0.6.6", settings: { optimizer: { enabled: true, runs: 999999 }, evmVersion: "istanbul" } },
     ],
   },
   networks: {

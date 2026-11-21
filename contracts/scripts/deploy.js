@@ -8,6 +8,7 @@ const hre = require("hardhat");
 const humansPeaceTreatyDeploy = require("../migrations/5_humansPeaceTreaty.js");
 const rcMarketDeploy = require("../migrations/7_rcMarket.js");
 const regenerationCreditMarketDeploy = require("../migrations/8_regenerationCreditMarket.js");
+const sinswapDeploy = require("../migrations/9_sinswap.js");
 
 const sleep = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -35,6 +36,7 @@ async function main() {
   // await humansPeaceTreatyDeploy();
   // await rcMarketDeploy();
   // await regenerationCreditMarketDeploy();
+  // await sinswapDeploy();
 
 }
 // We recommend this pattern to be able to use async/await everywhere

@@ -11,7 +11,8 @@ import {
   MdMemory,
   MdPublish,
   MdSearch,
-  MdSettings
+  MdSettings,
+  MdSwapHoriz
 } from 'react-icons/md'
 import LogoSintrop from '../../assets/images/white-logo.png'
 
@@ -32,6 +33,7 @@ export function SideMenu(): JSX.Element {
         <NavItem icon={MdDashboard} label={t('menu.overview')} path="/" />
         <NavItem icon={MdSearch} label={t('menu.explorer')} path="/explorer" />
         <NavItem icon={MdAccountBalanceWallet} label={t('menu.myTokens')} path="/my-tokens" />
+        <NavItem icon={MdSwapHoriz} label="Sinswap" path="/sinswap" />
         <NavItem icon={MdApps} label={t('menu.apps')} path="/apps" />
         <NavItem icon={MdPublish} label={t('menu.deploy')} path="/deploy" />
         <NavItem icon={MdHub} label={t('menu.network')} path="/network" />

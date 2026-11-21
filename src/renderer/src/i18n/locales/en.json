@@ -363,5 +363,42 @@
     "prHint": "For the contract to show as verified in Sintrop Core, open a Pull Request in the repository with this folder in deployments/mainnet and the app entry in deployments/mainnet/apps.json.",
     "verifyTitle": "Verify a published contract",
     "verifyHint": "Enter the address of a published {{name}} to check that it was built from this source code and these settings."
+  },
+  "sinswap": {
+    "subtitle": "Swap SIN and RC straight from your wallet, in liquidity pools open to anyone.",
+    "notDeployed": "Sinswap has not been published on the Sintrop network yet. This screen starts working as soon as its contracts are published.",
+    "tab": {
+      "swap": "Swap",
+      "liquidity": "Liquidity",
+      "pools": "Pools"
+    },
+    "youPay": "You pay",
+    "youReceive": "You receive",
+    "balance": "Balance: {{value}}",
+    "price": "Price",
+    "minimumReceived": "Minimum received",
+    "priceImpact": "Price impact",
+    "fee": "Liquidity provider fee",
+    "slippage": "Accepted slippage",
+    "highImpact": "This swap moves the pool price a lot. Consider swapping a smaller amount.",
+    "noLiquidity": "There is no liquidity for this pair yet. Add liquidity in the Liquidity tab.",
+    "sameToken": "Choose two different tokens.",
+    "approve": "Approve {{token}}",
+    "swap": "Swap",
+    "addToken": "+ Another token by address",
+    "tokenNotFound": "No ERC-20 token was found at this address.",
+    "addLiquidity": "Add liquidity",
+    "firstProvider": "This pool does not exist yet. You will be the first provider, and the ratio of {{a}} and {{b}} you deposit sets the initial price.",
+    "liquidityHint": "You receive pool shares and earn 0.3% of every swap, in proportion to your shares. If the price changes, the composition of your position changes too (impermanent loss).",
+    "yourPosition": "Your position in {{a}} / {{b}}",
+    "connectToSeePosition": "Connect your wallet to see your position.",
+    "noPosition": "You have no liquidity in this pool.",
+    "poolShare": "Your share of the pool",
+    "removeLiquidity": "Remove liquidity",
+    "youWillReceive": "You receive about {{a}} and {{b}}.",
+    "approveLp": "Approve the pool shares",
+    "pools": "Pools",
+    "noPools": "No pools created yet.",
+    "disclaimer": "Sinswap is the Uniswap v2 contracts published on the Sintrop network, without an administrator. Tokens stay in the pools and each person controls their own shares. Prices move with the swaps, and each person decides whether to swap or provide liquidity."
   }
 }

@@ -363,5 +363,42 @@
     "prHint": "Para o contrato aparecer como verificado no Sintrop Core, abra um Pull Request no repositório com esta pasta em deployments/mainnet e o registro do app em deployments/mainnet/apps.json.",
     "verifyTitle": "Verificar um contrato já publicado",
     "verifyHint": "Informe o endereço de um {{name}} já publicado para conferir se ele foi gerado por este código-fonte e por estas configurações."
+  },
+  "sinswap": {
+    "subtitle": "Troque SIN e RC direto pela sua carteira, em pools de liquidez abertas a qualquer pessoa.",
+    "notDeployed": "O Sinswap ainda não foi publicado na rede Sintrop. A tela passa a funcionar assim que os contratos forem publicados.",
+    "tab": {
+      "swap": "Trocar",
+      "liquidity": "Liquidez",
+      "pools": "Pools"
+    },
+    "youPay": "Você paga",
+    "youReceive": "Você recebe",
+    "balance": "Saldo: {{value}}",
+    "price": "Preço",
+    "minimumReceived": "Mínimo garantido",
+    "priceImpact": "Impacto no preço",
+    "fee": "Taxa dos provedores de liquidez",
+    "slippage": "Variação aceita",
+    "highImpact": "Esta troca move bastante o preço do pool. Considere trocar um valor menor.",
+    "noLiquidity": "Ainda não há liquidez para este par. Adicione liquidez na aba Liquidez.",
+    "sameToken": "Escolha dois tokens diferentes.",
+    "approve": "Autorizar {{token}}",
+    "swap": "Trocar",
+    "addToken": "+ Outro token pelo endereço",
+    "tokenNotFound": "Não foi encontrado um token ERC-20 neste endereço.",
+    "addLiquidity": "Adicionar liquidez",
+    "firstProvider": "Este pool ainda não existe. Você será o primeiro provedor, e a proporção entre {{a}} e {{b}} que você depositar define o preço inicial.",
+    "liquidityHint": "Você recebe cotas do pool e ganha 0,3% de cada troca, na proporção das suas cotas. Se o preço mudar, a composição da sua posição muda junto (perda impermanente).",
+    "yourPosition": "Sua posição em {{a}} / {{b}}",
+    "connectToSeePosition": "Conecte sua carteira para ver sua posição.",
+    "noPosition": "Você não tem liquidez neste pool.",
+    "poolShare": "Sua parte do pool",
+    "removeLiquidity": "Retirar liquidez",
+    "youWillReceive": "Você recebe cerca de {{a}} e {{b}}.",
+    "approveLp": "Autorizar as cotas do pool",
+    "pools": "Pools",
+    "noPools": "Nenhum pool criado ainda.",
+    "disclaimer": "O Sinswap são contratos da Uniswap v2 publicados na rede Sintrop, sem administrador. Os tokens ficam nos pools e cada pessoa controla as próprias cotas. Os preços variam com as trocas, e cada pessoa decide se troca ou fornece liquidez."
   }
 }
