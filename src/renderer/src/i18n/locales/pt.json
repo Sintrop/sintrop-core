@@ -256,7 +256,11 @@
     "receiveQrHint": "Quem vai pagar escaneia o QR code com o MetaMask e envia {{token}} direto para esta carteira. Informe um valor para cobrar um pagamento.",
     "requestAmount": "Valor a cobrar em {{token}} (opcional)",
     "networkHint": "A carteira de quem paga precisa ter a rede Sintrop (ID 250225) adicionada.",
-    "payWith": "Pague com {{token}} pela rede Sintrop"
+    "payWith": "Pague com {{token}} pela rede Sintrop",
+    "downloadQr": "Baixar imagem",
+    "copyQr": "Copiar imagem",
+    "copyLink": "Copiar link de pagamento",
+    "copyFailed": "Não foi possível copiar a imagem. Use Baixar imagem."
   },
   "mining": {
     "title": "Minerar SINTROP",

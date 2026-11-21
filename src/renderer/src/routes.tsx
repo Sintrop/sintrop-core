@@ -1,5 +1,5 @@
 import React from 'react'
-import { HashRouter as Router, Routes, Route } from 'react-router-dom'
+import { HashRouter as Router, Navigate, Routes, Route } from 'react-router-dom'
 
 import { HomePage } from './pages/HomePage/HomePage'
 import { ExplorerPage } from './pages/ExplorerPage/ExplorerPage'
@@ -32,6 +32,7 @@ export function AppRoutes(): React.JSX.Element {
         <Route path="/mining" element={<MiningPage />} />
         <Route path="/ipfs" element={<IpfsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   )

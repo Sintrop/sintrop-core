@@ -256,7 +256,11 @@
     "receiveQrHint": "The payer scans the QR code with MetaMask and sends {{token}} straight to this wallet. Enter an amount to request a payment.",
     "requestAmount": "Amount to request in {{token}} (optional)",
     "networkHint": "The payer's wallet needs the Sintrop network (ID 250225) added.",
-    "payWith": "Pay with {{token}} on the Sintrop network"
+    "payWith": "Pay with {{token}} on the Sintrop network",
+    "downloadQr": "Download image",
+    "copyQr": "Copy image",
+    "copyLink": "Copy payment link",
+    "copyFailed": "Could not copy the image. Use Download image."
   },
   "mining": {
     "title": "Mine SINTROP",

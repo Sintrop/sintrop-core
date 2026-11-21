@@ -12,7 +12,7 @@ import { SendTransaction } from './components/SendTransaction/SendTransaction'
 import { LatestBlocks } from '@renderer/explorer/components/LatestBlocks'
 
 export function HomePage(): JSX.Element {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const blockNumber = useLatestBlock()
   const { data: gasPrice } = useGasPrice()
@@ -26,7 +26,11 @@ export function HomePage(): JSX.Element {
         />
         <StatCard
           label={t('network.gasPrice')}
-          value={gasPrice ? `${Number(formatGwei(gasPrice))} GWEI` : '-'}
+          value={
+            gasPrice
+              ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(Number(formatGwei(gasPrice)))} GWEI`
+              : '-'
+          }
         />
         <StatCard label={t('overview.verifiedApps')} value={String(apps.length)} />
         <StatCard label={t('overview.verifiedContracts')} value={String(verifiedContractsCount)} />

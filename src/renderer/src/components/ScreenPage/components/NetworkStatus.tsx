@@ -4,7 +4,7 @@ import { formatGwei } from 'viem'
 import { useBlockNumber, useGasPrice } from 'wagmi'
 
 export function NetworkStatus(): JSX.Element {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   // The only block watcher of the app; the other screens read the same cached query.
   const { data: blockNumber, isError } = useBlockNumber({ watch: true })
   const { data: gasPrice } = useGasPrice()
@@ -26,7 +26,9 @@ export function NetworkStatus(): JSX.Element {
       <div className="hidden xl:flex items-center gap-1 text-muted">
         {t('network.gasPrice')}:
         <span className="text-white font-semibold">
-          {gasPrice ? `${Number(formatGwei(gasPrice))} GWEI` : '-'}
+          {gasPrice
+            ? `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(Number(formatGwei(gasPrice)))} GWEI`
+            : '-'}
         </span>
       </div>
     </div>
