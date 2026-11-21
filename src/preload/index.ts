@@ -1,8 +1,15 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
-// Custom APIs for renderer
-const api = {}
+// APIs of the main process used by the renderer
+const api = {
+  /** Compiles Solidity sources with the bundled solc 0.8.27. */
+  compileSolidity: (request: unknown): Promise<unknown> =>
+    ipcRenderer.invoke('solidity:compile', request),
+  /** Asks for a folder and writes a deployment folder there. Resolves with its path, or null. */
+  saveDeployment: (files: unknown): Promise<string | null> =>
+    ipcRenderer.invoke('deployment:save', files)
+}
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

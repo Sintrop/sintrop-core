@@ -9,6 +9,7 @@ import {
   MdDashboard,
   MdHub,
   MdMemory,
+  MdPublish,
   MdSearch,
   MdSettings
 } from 'react-icons/md'
@@ -32,6 +33,7 @@ export function SideMenu(): JSX.Element {
         <NavItem icon={MdSearch} label={t('menu.explorer')} path="/explorer" />
         <NavItem icon={MdAccountBalanceWallet} label={t('menu.myTokens')} path="/my-tokens" />
         <NavItem icon={MdApps} label={t('menu.apps')} path="/apps" />
+        <NavItem icon={MdPublish} label={t('menu.deploy')} path="/deploy" />
         <NavItem icon={MdHub} label={t('menu.network')} path="/network" />
         <NavItem icon={MdMemory} label={t('menu.mining')} path="/mining" />
         <NavItem icon={MdCloudUpload} label={t('menu.ipfs')} path="/ipfs" />

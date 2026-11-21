@@ -25,4 +25,6 @@ deployments/
 
 To add an app, open a Pull Request with the deployment folder of each contract (`deployment.json` and the source code) and its entry in `apps.json`.
 
+Contracts can also be published from Sintrop Core (Publish contract): the app compiles the sources with solc 0.8.27 (OpenZeppelin 5.4.0 included), publishes them through the connected wallet, checks the published code against the source and saves this deployment folder.
+
 The `SintropAppStore` deployment is kept as history: the on-chain App Store is no longer used by Sintrop Core.

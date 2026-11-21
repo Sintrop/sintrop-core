@@ -24,6 +24,7 @@
     "@electron-toolkit/preload": "^3.0.1",
     "@electron-toolkit/utils": "^4.0.0",
     "@metamask/sdk": "0.33.1",
+    "@openzeppelin/contracts": "5.4.0",
     "@tailwindcss/vite": "^4.1.10",
     "@tanstack/react-query": "^5.81.2",
     "@ukstv/jazzicon-react": "^1.0.0",
@@ -34,6 +35,7 @@
     "react-icons": "^5.5.0",
     "react-qrcode-logo": "^3.0.0",
     "react-router-dom": "^7.6.2",
+    "solc": "0.8.27",
     "tailwindcss": "^4.1.10",
     "viem": "2.37.13",
     "wagmi": "2.17.5"

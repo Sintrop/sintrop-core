@@ -10,7 +10,8 @@ const gasReportEnabled = process.env.GAS_REPORT_ENABLED;
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
-  // Same compiler settings as the Regeneration Credit contracts (core-contracts).
+  // Same compiler settings as the Regeneration Credit contracts (core-contracts), also used by the
+  // contract publishing screen of Sintrop Core, so the published bytecode can be verified.
   solidity: {
     compilers: [
       {

@@ -7,7 +7,8 @@
     "settings": "Configurações",
     "explorer": "Explorer",
     "myTokens": "Meus tokens",
-    "mining": "Mineração"
+    "mining": "Mineração",
+    "deploy": "Publicar contrato"
   },
   "header": {
     "connectWallet": "Conectar carteira",
@@ -321,5 +322,46 @@
       "ubuntu": "No Ubuntu, mantenha o arquivo quando o navegador perguntar.",
       "macos": "No macOS, o comando de liberação do passo 2 resolve o bloqueio. Se ainda aparecer o aviso, abra Ajustes do Sistema > Privacidade e Segurança e clique em Abrir mesmo assim."
     }
+  },
+  "deploy": {
+    "title": "Publicar contrato",
+    "subtitle": "Compile um contrato em Solidity e publique na rede Sintrop direto pela sua carteira.",
+    "filesTitle": "Arquivos do contrato",
+    "filesHint": "Envie os arquivos .sol do contrato e dos que ele importa, soltos ou numa pasta. Os imports são encontrados pelo caminho ou pelo nome do arquivo. Os contratos do OpenZeppelin 5.4.0 já vêm no app e não precisam ser enviados.",
+    "addFiles": "Adicionar arquivos .sol",
+    "addFolder": "Adicionar pasta",
+    "settingsTitle": "Compilação",
+    "optimizer": "Otimizador",
+    "runs": "Runs",
+    "compile": "Compilar",
+    "compiling": "Compilando...",
+    "settingsHint": "O padrão é o mesmo dos contratos do Crédito de Regeneração: otimizador ligado com 200 runs e EVM paris. Use as mesmas configurações em quem for verificar o contrato.",
+    "resultTitle": "Resultado",
+    "errorsCount_one": "{{count}} erro",
+    "errorsCount_other": "{{count}} erros",
+    "compiled_one": "{{count}} contrato",
+    "compiled_other": "{{count}} contratos",
+    "contract": "Contrato a publicar",
+    "codeSize": "Tamanho do código: {{size}} de {{max}} bytes permitidos pela rede.",
+    "publishTitle": "Publicar {{name}}",
+    "noConstructorArgs": "Este contrato não tem argumentos no construtor.",
+    "jsonPlaceholder": "lista em JSON, ex.: [\"0x...\", \"0x...\"]",
+    "publishHint": "A publicação é uma transação da sua carteira. Quem publica paga o gas, e o contrato fica na rede para sempre.",
+    "publish": "Publicar contrato",
+    "published": "Contrato publicado",
+    "verify": "Verificar código",
+    "verifying": "Comparando com o código publicado...",
+    "verification": {
+      "match": "O código publicado é o mesmo deste código-fonte.",
+      "mismatch": "O código publicado é diferente deste código-fonte ou destas configurações.",
+      "empty": "Não há contrato neste endereço.",
+      "error": "Não foi possível ler o código do endereço."
+    },
+    "version": "Versão",
+    "saveDeployment": "Salvar pasta de deployment",
+    "savedTo": "Pasta salva em:",
+    "prHint": "Para o contrato aparecer como verificado no Sintrop Core, abra um Pull Request no repositório com esta pasta em deployments/mainnet e o registro do app em deployments/mainnet/apps.json.",
+    "verifyTitle": "Verificar um contrato já publicado",
+    "verifyHint": "Informe o endereço de um {{name}} já publicado para conferir se ele foi gerado por este código-fonte e por estas configurações."
   }
 }

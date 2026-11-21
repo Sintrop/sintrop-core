@@ -7,7 +7,8 @@ import { EthereumRequester, sendTransactionOnSintrop } from '@renderer/services/
 type Hex = `0x${string}`
 
 interface TxRequest {
-  to: Hex
+  /** empty to create a contract */
+  to?: Hex
   data?: Hex
   value?: bigint
 }
@@ -32,7 +33,8 @@ function useSintropTransaction(): {
       try {
         if (!connector || !address) throw new Error('Wallet not connected')
         const provider = (await connector.getProvider()) as EthereumRequester
-        const params: Record<string, string> = { from: address, to: tx.to }
+        const params: Record<string, string> = { from: address }
+        if (tx.to) params.to = tx.to
         if (tx.data) params.data = tx.data
         if (tx.value !== undefined) params.value = toHex(tx.value)
         setHash((await sendTransactionOnSintrop(provider, params)) as Hex)
@@ -97,4 +99,16 @@ export function useSendTransaction(): {
     isError: !!error,
     error
   }
+}
+
+/** Publishes a contract: sends its creation code (bytecode and constructor arguments). */
+export function useDeployContract(): {
+  deploy: (data: Hex) => void
+  data: Hex | undefined
+  isPending: boolean
+  isError: boolean
+  error: Error | null
+} {
+  const { send, hash, isPending, error } = useSintropTransaction()
+  return { deploy: (data) => send({ data }), data: hash, isPending, isError: !!error, error }
 }

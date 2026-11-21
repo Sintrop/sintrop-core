@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
+import { compileSolidity, CompileRequest, DeploymentFiles, writeDeployment } from './compiler'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 //@ts-ignore
@@ -53,8 +54,20 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
+  ipcMain.handle('solidity:compile', (_, request: CompileRequest) => compileSolidity(request))
+
+  ipcMain.handle('deployment:save', async (event, files: Omit<DeploymentFiles, 'folder'>) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const options = {
+      title: 'deployments/mainnet',
+      properties: ['openDirectory', 'createDirectory'] as const
+    }
+    const result = window
+      ? await dialog.showOpenDialog(window, { ...options, properties: [...options.properties] })
+      : await dialog.showOpenDialog({ ...options, properties: [...options.properties] })
+    if (result.canceled || !result.filePaths[0]) return null
+    return writeDeployment({ ...files, folder: result.filePaths[0] })
+  })
 
   createWindow()
 

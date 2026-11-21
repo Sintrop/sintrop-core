@@ -7,7 +7,8 @@
     "settings": "Settings",
     "explorer": "Explorer",
     "myTokens": "My tokens",
-    "mining": "Mining"
+    "mining": "Mining",
+    "deploy": "Publish contract"
   },
   "header": {
     "connectWallet": "Connect wallet",
@@ -321,5 +322,46 @@
       "ubuntu": "On Ubuntu, keep the file when the browser asks.",
       "macos": "On macOS, the unblock command in step 2 clears the block. If the warning still appears, open System Settings > Privacy & Security and click Open Anyway."
     }
+  },
+  "deploy": {
+    "title": "Publish contract",
+    "subtitle": "Compile a Solidity contract and publish it on the Sintrop network straight from your wallet.",
+    "filesTitle": "Contract files",
+    "filesHint": "Send the .sol files of the contract and of what it imports, loose or in a folder. Imports are found by path or by file name. OpenZeppelin 5.4.0 contracts ship with the app and do not need to be sent.",
+    "addFiles": "Add .sol files",
+    "addFolder": "Add folder",
+    "settingsTitle": "Compilation",
+    "optimizer": "Optimizer",
+    "runs": "Runs",
+    "compile": "Compile",
+    "compiling": "Compiling...",
+    "settingsHint": "The default matches the Regeneration Credit contracts: optimizer on with 200 runs and EVM paris. Use the same settings when verifying the contract.",
+    "resultTitle": "Result",
+    "errorsCount_one": "{{count}} error",
+    "errorsCount_other": "{{count}} errors",
+    "compiled_one": "{{count}} contract",
+    "compiled_other": "{{count}} contracts",
+    "contract": "Contract to publish",
+    "codeSize": "Code size: {{size}} of {{max}} bytes allowed by the network.",
+    "publishTitle": "Publish {{name}}",
+    "noConstructorArgs": "This contract has no constructor arguments.",
+    "jsonPlaceholder": "JSON list, e.g. [\"0x...\", \"0x...\"]",
+    "publishHint": "Publishing is a transaction from your wallet. The publisher pays the gas, and the contract stays on the network forever.",
+    "publish": "Publish contract",
+    "published": "Contract published",
+    "verify": "Verify code",
+    "verifying": "Comparing with the published code...",
+    "verification": {
+      "match": "The published code matches this source code.",
+      "mismatch": "The published code differs from this source code or these settings.",
+      "empty": "There is no contract at this address.",
+      "error": "Could not read the code at this address."
+    },
+    "version": "Version",
+    "saveDeployment": "Save deployment folder",
+    "savedTo": "Folder saved at:",
+    "prHint": "For the contract to show as verified in Sintrop Core, open a Pull Request in the repository with this folder in deployments/mainnet and the app entry in deployments/mainnet/apps.json.",
+    "verifyTitle": "Verify a published contract",
+    "verifyHint": "Enter the address of a published {{name}} to check that it was built from this source code and these settings."
   }
 }

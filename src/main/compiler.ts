@@ -1,0 +1,99 @@
+import { Worker } from 'worker_threads'
+import { dirname, join } from 'path'
+import { mkdirSync, writeFileSync } from 'fs'
+
+export interface CompileSettings {
+  optimizer: boolean
+  runs: number
+  evmVersion: string
+}
+
+export interface CompileRequest {
+  /** source path => source code */
+  sources: Record<string, string>
+  settings: CompileSettings
+}
+
+/** solc 0.8.27 and OpenZeppelin 5.4.0 ship with the app (worker threads read them inside app.asar too). */
+const solcPath = require.resolve('solc')
+const openZeppelinRoot = dirname(require.resolve('@openzeppelin/contracts/package.json'))
+
+/**
+ * Runs in a worker thread so a long compilation never freezes the window.
+ * Imports are resolved from the uploaded files (by path, then by file name, so files can be sent
+ * without their folders) and from the bundled OpenZeppelin contracts.
+ */
+const WORKER = `
+const { parentPort, workerData } = require('worker_threads')
+const fs = require('fs')
+const path = require('path')
+const solc = require(workerData.solcPath)
+const { sources, settings } = workerData.request
+
+const byName = new Map()
+for (const file of Object.keys(sources)) byName.set(path.posix.basename(file), file)
+
+function findImports(importPath) {
+  if (sources[importPath] !== undefined) return { contents: sources[importPath] }
+  if (importPath.startsWith('@openzeppelin/contracts/')) {
+    const file = path.join(workerData.openZeppelinRoot, importPath.slice('@openzeppelin/contracts/'.length))
+    if (fs.existsSync(file)) return { contents: fs.readFileSync(file, 'utf8') }
+  }
+  const match = byName.get(path.posix.basename(importPath))
+  if (match) return { contents: sources[match] }
+  return { error: 'File not found: ' + importPath }
+}
+
+const input = {
+  language: 'Solidity',
+  sources: Object.fromEntries(Object.entries(sources).map(([file, content]) => [file, { content }])),
+  settings: {
+    optimizer: { enabled: settings.optimizer, runs: settings.runs },
+    evmVersion: settings.evmVersion,
+    outputSelection: {
+      '*': {
+        '*': ['abi', 'evm.bytecode.object', 'evm.deployedBytecode.object', 'evm.deployedBytecode.immutableReferences', 'metadata']
+      }
+    }
+  }
+}
+
+const output = JSON.parse(solc.compile(JSON.stringify(input), { import: findImports }))
+parentPort.postMessage({ output, version: solc.version(), input })
+`
+
+export function compileSolidity(request: CompileRequest): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(WORKER, {
+      eval: true,
+      workerData: { request, solcPath, openZeppelinRoot }
+    })
+    worker.once('message', (message) => {
+      resolve(message)
+      worker.terminate()
+    })
+    worker.once('error', reject)
+  })
+}
+
+export interface DeploymentFiles {
+  folder: string
+  name: string
+  version: string
+  deployment: Record<string, unknown>
+  /** source path => source code */
+  sources: Record<string, string>
+}
+
+/** Writes <folder>/<name>/<version>/deployment.json and the sources, ready for a Pull Request. */
+export function writeDeployment(files: DeploymentFiles): string {
+  const dir = join(files.folder, files.name, files.version)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(join(dir, 'deployment.json'), `${JSON.stringify(files.deployment, null, 2)}\n`)
+  for (const [file, content] of Object.entries(files.sources)) {
+    const target = join(dir, file.replace(/^(\.\.\/|\/)+/, ''))
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, content)
+  }
+  return dir
+}
