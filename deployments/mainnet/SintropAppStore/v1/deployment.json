@@ -5,6 +5,12 @@
   "chainId": 250225,
   "address": "0xD02Aef5767a4e81814acbb86eB05e0E299691f6e",
   "deployedAt": "2025-10-03",
+  "compiler": "0.8.27",
+  "settings": {
+    "optimizer": false,
+    "runs": 200,
+    "evmVersion": "paris"
+  },
   "source": "SintropAppStore.sol",
   "abi": [
     {

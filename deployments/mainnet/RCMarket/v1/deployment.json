@@ -5,6 +5,12 @@
   "chainId": 250225,
   "address": "0xA59CE87F2637084f13057357c9Ee49A47232A769",
   "deployedAt": null,
+  "compiler": "0.8.27",
+  "settings": {
+    "optimizer": false,
+    "runs": 200,
+    "evmVersion": "paris"
+  },
   "source": "RCMarket.sol",
   "abi": [
     {

@@ -5,6 +5,12 @@
   "chainId": 250225,
   "address": "0xFD244507C6Da04A3Ab1df0ccf9341D84E76cd0a7",
   "deployedAt": "2025-10-03",
+  "compiler": "0.8.27",
+  "settings": {
+    "optimizer": false,
+    "runs": 200,
+    "evmVersion": "paris"
+  },
   "source": "HumansPeaceTreaty.sol",
   "abi": [
     {

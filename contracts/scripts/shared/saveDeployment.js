@@ -33,12 +33,18 @@ async function saveDeployment(contractName, contract) {
   fs.mkdirSync(dir, { recursive: true });
 
   const artifact = await hre.artifacts.readArtifact(contractName);
+  const buildInfo = await hre.artifacts.getBuildInfo(`${artifact.sourceName}:${artifact.contractName}`);
   const receipt = await contract.deploymentTransaction().wait();
   const { chainId } = await hre.ethers.provider.getNetwork();
 
-  const sourceName = path.basename(artifact.sourceName);
-  fs.copyFileSync(path.join(hre.config.paths.root, artifact.sourceName), path.join(dir, sourceName));
+  // Every source of the compilation (imports included), at its compiler path, so anyone can compile it again
+  for (const [sourceName, { content }] of Object.entries(buildInfo.input.sources)) {
+    const target = path.join(dir, sourceName);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, content);
+  }
 
+  const { optimizer, evmVersion } = buildInfo.input.settings;
   const deployment = {
     name: contractName,
     version,
@@ -48,8 +54,9 @@ async function saveDeployment(contractName, contract) {
     deployedAt: new Date().toISOString().slice(0, 10),
     blockNumber: receipt.blockNumber,
     transactionHash: receipt.hash,
-    compiler: hre.config.solidity.compilers[0].version,
-    source: sourceName,
+    compiler: buildInfo.solcVersion,
+    settings: { optimizer: optimizer.enabled, runs: optimizer.runs, evmVersion },
+    source: artifact.sourceName,
     abi: artifact.abi,
   };
 

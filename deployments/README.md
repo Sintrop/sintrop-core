@@ -7,14 +7,15 @@ deployments/
   <network>/             mainnet (Sintrop network, chain 250225)
     <Contract>/
       v1/
-        deployment.json  name, version, network, chainId, address, deployedAt, source, abi
+        deployment.json  name, version, network, chainId, address, deployedAt, compiler, settings, source, abi
         <Contract>.sol   exact source code of the published version
       v2/
         ...
 ```
 
 - A new version never replaces an old one: deploy scripts create the next `v<N>` folder, so the history of every contract stays in the repository.
-- `deployment.json` files written by the deploy scripts also record `blockNumber`, `transactionHash` and `compiler`. Older versions, imported from previous repositories, only record what was available.
+- `deployment.json` records the compiler (`compiler`) and its `settings` (optimizer, runs, EVM version), so anyone can compile the source again and compare it with the code on the network. Deploys also record `blockNumber` and `transactionHash`.
+- The older contracts were verified against the network with solc 0.8.27, EVM paris and the optimizer off. New contracts use the settings of the Regeneration Credit contracts: optimizer on with 200 runs and EVM paris.
 - `RegenerationCredit/v1` lists the 22 contracts of the protocol in `contracts`. Their source code is maintained in [Sintrop/core-contracts](https://github.com/Sintrop/core-contracts).
 - `deployments/localhost` is ignored by git.
 

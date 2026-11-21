@@ -10,7 +10,18 @@ const gasReportEnabled = process.env.GAS_REPORT_ENABLED;
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
-  solidity: "0.8.27",
+  // Same compiler settings as the Regeneration Credit contracts (core-contracts).
+  solidity: {
+    compilers: [
+      {
+        version: "0.8.27",
+        settings: {
+          optimizer: { enabled: true, runs: 200 },
+          evmVersion: "paris",
+        },
+      },
+    ],
+  },
   networks: {
     hardhat: {
       allowUnlimitedContractSize: true,
@@ -29,21 +40,8 @@ module.exports = {
   sourcify: {
     enabled: false,
   },
-  settings: {
-    optimizer: {
-      enabled: true,
-      runs: 200,
-      details: {
-        yul: true,
-        yulDetails: {
-          stackAllocation: true,
-          optimizerSteps: "dhfoDgvulfnTUtnIf",
-        },
-      },
-    },
-  },
   gasReporter: {
-    enabled: gasReportEnabled == 'true',
+    enabled: gasReportEnabled == "true",
     currency: "USD",
     L1Etherscan: etherscanApiKey,
     currencyDisplayPrecision: 2,

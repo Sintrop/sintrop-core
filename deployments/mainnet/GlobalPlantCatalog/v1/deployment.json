@@ -5,6 +5,12 @@
   "chainId": 250225,
   "address": "0xA8698ADc13B6b9dCA3a9AcdADB682fAB02c62EEf",
   "deployedAt": "2025-10-03",
+  "compiler": "0.8.27",
+  "settings": {
+    "optimizer": false,
+    "runs": 200,
+    "evmVersion": "paris"
+  },
   "source": "GlobalPlantCatalog.sol",
   "abi": [
     {
