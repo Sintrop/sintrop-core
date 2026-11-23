@@ -461,5 +461,30 @@
     "optimizerOff": "otimizador desligado",
     "metadataOnIpfs": "Metadados no IPFS:",
     "retry": "Tentar de novo"
+  },
+  "settingsPage": {
+    "subtitle": "Servidores que o app usa para ler a rede Sintrop e o IPFS. Os da Sintrop já vêm configurados, e você pode adicionar os seus.",
+    "rpcDescription": "Nó por onde o app lê a rede. Se o RPC da Sintrop escolhido não responder, o app passa sozinho para o outro RPC da Sintrop e volta quando ele responder. Um RPC adicionado por você é usado sozinho, sem reserva.",
+    "ipfsApiTitle": "IPFS: envio de arquivos",
+    "ipfsApiDescription": "Nó IPFS para onde o app envia arquivos, como o código-fonte dos contratos publicados.",
+    "ipfsGatewayTitle": "IPFS: leitura (gateway)",
+    "ipfsGatewayDescription": "Gateway de onde o app lê arquivos do IPFS, como o código-fonte dos contratos abertos pelo endereço.",
+    "default": "Padrão",
+    "backup": "Reserva",
+    "custom": "Adicionado por você",
+    "inUse": "Em uso",
+    "usingBackup": "(reserva: o RPC escolhido não respondeu)",
+    "fallbackNotice": "{{selected}} não respondeu. O app está usando {{active}} e volta sozinho quando o escolhido responder.",
+    "checking": "Verificando...",
+    "statusBlock": "Bloco {{block}} · {{ms}} ms",
+    "statusVersion": "Kubo {{version}} · {{ms}} ms",
+    "statusOk": "Respondendo · {{ms}} ms",
+    "statusWrongChain": "Outra rede (ID {{chainId}}): não é a rede Sintrop",
+    "statusDown": "Sem resposta ({{reason}})",
+    "checkAgain": "Verificar de novo",
+    "remove": "Remover",
+    "add": "Adicionar",
+    "invalidUrl": "Use um endereço que comece com http:// ou https://.",
+    "duplicateUrl": "Esta URL já está na lista."
   }
 }

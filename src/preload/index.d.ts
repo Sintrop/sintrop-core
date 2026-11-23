@@ -11,6 +11,7 @@ declare global {
         data: string | Uint8Array
         query: string
       }) => Promise<string>
+      ipfsVersion: (apiUrl: string) => Promise<string>
     }
   }
 }

@@ -13,7 +13,7 @@ import {
 } from '@renderer/explorer/lib/chain'
 import { formatHashrate } from '@renderer/explorer/lib/format'
 import { BLOCK_REWARD, UPCOMING_FORK } from '@renderer/explorer/lib/network'
-import { getRpcUrl } from '@renderer/services/rpcUrl'
+import { getSelectedRpc, useActiveRpc } from '@renderer/services/rpcUrl'
 import { Card, DataItem, Loading, RpcErrorMessage, Stat } from '@renderer/explorer/components/ui'
 import { AddressLink } from '@renderer/explorer/components/links'
 import { LineChart } from '@renderer/explorer/components/LineChart'
@@ -27,8 +27,9 @@ function Row({ label, children }: { label: string; children: ReactNode }): JSX.E
 function NodeCard(): JSX.Element {
   const { t, i18n } = useTranslation()
   const latest = useLatestBlock()
+  const rpc = useActiveRpc()
   const node = useQuery({
-    queryKey: ['explorer', 'nodeInfo'],
+    queryKey: ['explorer', 'nodeInfo', rpc],
     queryFn: getNodeInfo,
     staleTime: 60_000
   })
@@ -37,7 +38,12 @@ function NodeCard(): JSX.Element {
   return (
     <Card title={t('network.connection')}>
       <Row label={t('network.chainId')}>{sintrop.id}</Row>
-      <Row label="RPC">{getRpcUrl()}</Row>
+      <Row label="RPC">
+        {rpc}
+        {rpc !== getSelectedRpc() && (
+          <span className="ml-2 text-xs text-amber-300">{t('settingsPage.usingBackup')}</span>
+        )}
+      </Row>
       <Row label={t('network.client')}>
         <span className="font-mono text-xs">{node.data?.client ?? '—'}</span>
       </Row>

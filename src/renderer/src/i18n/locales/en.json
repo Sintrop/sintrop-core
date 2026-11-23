@@ -461,5 +461,30 @@
     "optimizerOff": "optimizer off",
     "metadataOnIpfs": "Metadata on IPFS:",
     "retry": "Try again"
+  },
+  "settingsPage": {
+    "subtitle": "Servers the app uses to read the Sintrop network and IPFS. The Sintrop ones come configured, and you can add your own.",
+    "rpcDescription": "Node the app reads the network from. If the chosen Sintrop RPC does not answer, the app moves to the other Sintrop RPC by itself and comes back when it answers. An RPC you add is used alone, without a backup.",
+    "ipfsApiTitle": "IPFS: file uploads",
+    "ipfsApiDescription": "IPFS node the app sends files to, such as the source code of published contracts.",
+    "ipfsGatewayTitle": "IPFS: reading (gateway)",
+    "ipfsGatewayDescription": "Gateway the app reads IPFS files from, such as the source code of contracts opened by their address.",
+    "default": "Default",
+    "backup": "Backup",
+    "custom": "Added by you",
+    "inUse": "In use",
+    "usingBackup": "(backup: the chosen RPC did not answer)",
+    "fallbackNotice": "{{selected}} did not answer. The app is using {{active}} and comes back by itself when the chosen one answers.",
+    "checking": "Checking...",
+    "statusBlock": "Block {{block}} · {{ms}} ms",
+    "statusVersion": "Kubo {{version}} · {{ms}} ms",
+    "statusOk": "Answering · {{ms}} ms",
+    "statusWrongChain": "Another network (ID {{chainId}}): not the Sintrop network",
+    "statusDown": "No answer ({{reason}})",
+    "checkAgain": "Check again",
+    "remove": "Remove",
+    "add": "Add",
+    "invalidUrl": "Use an address starting with http:// or https://.",
+    "duplicateUrl": "This URL is already in the list."
   }
 }

@@ -14,7 +14,9 @@ const api = {
     apiUrl: string
     data: string | Uint8Array
     query: string
-  }): Promise<string> => ipcRenderer.invoke('ipfs:add', request)
+  }): Promise<string> => ipcRenderer.invoke('ipfs:add', request),
+  /** Version of the IPFS node at apiUrl. */
+  ipfsVersion: (apiUrl: string): Promise<string> => ipcRenderer.invoke('ipfs:version', apiUrl)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

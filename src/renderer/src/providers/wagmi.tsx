@@ -4,20 +4,26 @@ import { custom, http, WagmiProvider, createConfig } from 'wagmi'
 import { metaMask } from 'wagmi/connectors'
 import { sintrop } from '@renderer/chains/sintrop'
 import { useSettingsContext } from '@renderer/hooks/useSettingsContext'
-import { getRpcUrl, setRpcUrl } from '@renderer/services/rpcUrl'
+import { setRpcUrl, withRpcFallback } from '@renderer/services/rpcUrl'
 
 const queryClient = new QueryClient()
 
 const httpTransports = new Map<string, ReturnType<ReturnType<typeof http>>>()
 
-function readTransport(): ReturnType<ReturnType<typeof http>> {
-  const url = getRpcUrl()
+function readTransport(url: string): ReturnType<ReturnType<typeof http>> {
   let transport = httpTransports.get(url)
   if (!transport) {
-    transport = http(url)({ chain: sintrop })
+    // one quick retry: when an RPC is down the next official one answers instead
+    transport = http(url, { retryCount: 1 })({ chain: sintrop })
     httpTransports.set(url, transport)
   }
   return transport
+}
+
+/** Failures to reach the node (HTTP errors, timeouts); errors returned by the node pass through. */
+function isUnreachable(error: unknown): boolean {
+  const name = (error as { name?: string })?.name
+  return name === 'HttpRequestError' || name === 'TimeoutError'
 }
 
 // Created once: building the config on every render would recreate the connector and drop the session.
@@ -33,7 +39,9 @@ const config = createConfig({
     })
   ],
   transports: {
-    [sintrop.id]: custom({ request: (args) => readTransport().request(args) })
+    [sintrop.id]: custom({
+      request: (args) => withRpcFallback((url) => readTransport(url).request(args), isUnreachable)
+    })
   }
 })
 

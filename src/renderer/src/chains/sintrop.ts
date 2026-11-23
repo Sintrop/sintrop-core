@@ -10,7 +10,7 @@ export const sintrop = /*#__PURE__*/ defineChain({
   },
   rpcUrls: {
     default: {
-      http: ['https://rpc.sintrop.com']
+      http: ['https://rpc.sintrop.com', 'https://rpc2.sintrop.com']
     }
   },
   blockExplorers: {

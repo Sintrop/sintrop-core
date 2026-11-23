@@ -19,3 +19,13 @@ export async function ipfsAdd({ apiUrl, data, query }: IpfsAddRequest): Promise<
   if (!response.ok) throw new Error(`IPFS ${response.status}`)
   return response.text()
 }
+
+/** Version of the node, used by the settings to check the connection. */
+export async function ipfsVersion(apiUrl: string): Promise<string> {
+  const response = await fetch(`${apiUrl}/api/v0/version`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(8_000)
+  })
+  if (!response.ok) throw new Error(`IPFS ${response.status}`)
+  return ((await response.json()) as { Version: string }).Version
+}

@@ -1,4 +1,4 @@
-import { getRpcUrl } from '@renderer/services/rpcUrl'
+import { withRpcFallback } from '@renderer/services/rpcUrl'
 
 export class RpcError extends Error {
   code?: number
@@ -12,10 +12,10 @@ export class RpcError extends Error {
 
 let nextId = 1
 
-async function post(body: unknown): Promise<unknown> {
+async function postTo(url: string, body: unknown): Promise<unknown> {
   let response: Response
   try {
-    response = await fetch(getRpcUrl(), {
+    response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
@@ -25,6 +25,17 @@ async function post(body: unknown): Promise<unknown> {
   }
   if (!response.ok) throw new RpcError(`http ${response.status}`, response.status)
   return response.json()
+}
+
+/** The node could not be reached or is overloaded: worth trying another official RPC. */
+function isUnreachable(error: unknown): boolean {
+  if (!(error instanceof RpcError)) return true
+  if (error.message === 'network') return true
+  return error.message.startsWith('http ') && (error.code === 429 || (error.code ?? 0) >= 500)
+}
+
+function post(body: unknown): Promise<unknown> {
+  return withRpcFallback((url) => postTo(url, body), isUnreachable)
 }
 
 export async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {

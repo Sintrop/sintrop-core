@@ -5,7 +5,7 @@ export const SINTROP_CHAIN_PARAMS = {
   chainId: SINTROP_CHAIN_ID,
   chainName: 'Sintrop',
   nativeCurrency: { name: 'SINTROP', symbol: 'SIN', decimals: 18 },
-  rpcUrls: ['https://rpc.sintrop.com'],
+  rpcUrls: ['https://rpc.sintrop.com', 'https://rpc2.sintrop.com'],
   blockExplorerUrls: ['https://explorer.sintrop.com']
 }
 
