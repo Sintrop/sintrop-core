@@ -1,114 +1,167 @@
-// Import necessary tools from Hardhat and Chai for testing
 const { expect } = require("chai");
 const { ethers } = require("hardhat");
 const { mine } = require("@nomicfoundation/hardhat-network-helpers");
 
-// Top-level test suite for the HumansPeaceTreaty contract
+const PLEDGE =
+  "I hereby commit myself to the principles of peace and non-violence. I recognize the inherent " +
+  "dignity and worth of every individual, regardless of origin, belief, or status. With the " +
+  "exception of defending myself or others from imminent harm, I pledge to abstain from physical " +
+  "violence, theft, and any act intended to kill or make harm to another human being.";
+
+const INTERVAL = 46_500;
+
+async function blockOf(tx) {
+  return (await tx.wait()).blockNumber;
+}
+
 describe("HumansPeaceTreaty", function () {
-  // Declare variables to be used across multiple test cases
-  let humansPeaceTreaty;
-  let owner, signer1, signer2;
+  let treaty, alice, bob;
 
-  // This hook runs before each test, deploying a fresh contract instance
   beforeEach(async function () {
-    // Get test accounts (signers) from the Hardhat environment
-    [owner, signer1, signer2] = await ethers.getSigners();
-
-    // Get the ContractFactory for the HumansPeaceTreaty contract
+    [, alice, bob] = await ethers.getSigners();
     const HumansPeaceTreaty = await ethers.getContractFactory("HumansPeaceTreaty");
-    
-    // Deploy a new instance of the contract
-    humansPeaceTreaty = await HumansPeaceTreaty.deploy();
-    await humansPeaceTreaty.waitForDeployment();
+    treaty = await HumansPeaceTreaty.deploy();
   });
 
-  // Test suite for contract deployment and initial state
   describe("Deployment", function () {
-    it("should initialize the totalSignatures counter to zero", async function () {
-      // This test verifies that the counter starts at 0 upon deployment.
-      expect(await humansPeaceTreaty.totalSignatures()).to.equal(0);
+    it("starts without signatures or proofs", async function () {
+      expect(await treaty.totalSignatures()).to.equal(0);
+      expect(await treaty.totalProofs()).to.equal(0);
+    });
+
+    it("returns the text of the pledge", async function () {
+      expect(await treaty.pledgeText()).to.equal(PLEDGE);
+    });
+
+    it("exposes the proof interval and the message limit", async function () {
+      expect(await treaty.MIN_PROOF_INTERVAL()).to.equal(INTERVAL);
+      expect(await treaty.MAX_MESSAGE_LENGTH()).to.equal(280);
     });
   });
 
-  // Test suite for the `signPeacePledge` function
-  describe("Signing the Pledge (signPeacePledge)", function () {
-    it("should increment the totalSignatures counter upon a new signature", async function () {
-      // Initially, the counter should be 0.
-      expect(await humansPeaceTreaty.totalSignatures()).to.equal(0);
+  describe("#signPeacePledge", function () {
+    it("records the signature block, counts it and emits the message", async function () {
+      const tx = await treaty.connect(alice).signPeacePledge("For my children");
+      const block = await blockOf(tx);
+      await expect(tx).to.emit(treaty, "PledgeSigned").withArgs(alice.address, block, "For my children");
 
-      // User `signer1` signs the pledge.
-      await humansPeaceTreaty.connect(signer1).signPeacePledge();
-      // The counter should now be 1.
-      expect(await humansPeaceTreaty.totalSignatures()).to.equal(1);
-
-      // A different user, `signer2`, signs the pledge.
-      await humansPeaceTreaty.connect(signer2).signPeacePledge();
-      // The counter should now be 2.
-      expect(await humansPeaceTreaty.totalSignatures()).to.equal(2);
-    });
-    
-    it("should allow a user to sign the pledge, updating their status and lastProofBlock", async function () {
-      const tx = await humansPeaceTreaty.connect(signer1).signPeacePledge();
-      const receipt = await tx.wait();
-      const txBlockNumber = receipt.blockNumber;
-
-      const pledgeData = await humansPeaceTreaty.pledges(signer1.address);
-      expect(pledgeData.hasSigned).to.be.true;
-      expect(pledgeData.lastProofBlock).to.equal(txBlockNumber);
+      const signature = await treaty.getSignature(alice.address);
+      expect(signature.signed).to.be.true;
+      expect(signature.signedAtBlock).to.equal(block);
+      expect(signature.lastProofBlock).to.equal(block);
+      expect(signature.proofs).to.equal(0);
+      expect(await treaty.hasSigned(alice.address)).to.be.true;
+      expect(await treaty.totalSignatures()).to.equal(1);
     });
 
-    it("should emit a PledgeSigned event upon a successful signature", async function () {
-      await expect(humansPeaceTreaty.connect(signer1).signPeacePledge())
-        .to.emit(humansPeaceTreaty, "PledgeSigned")
-        .withArgs(signer1.address, (block) => block > 0);
+    it("accepts an empty message", async function () {
+      await expect(treaty.connect(alice).signPeacePledge(""))
+        .to.emit(treaty, "PledgeSigned")
+        .withArgs(alice.address, await ethers.provider.getBlockNumber() + 1, "");
     });
 
-    it("should NOT increment the counter if a user tries to sign more than once", async function () {
-      // The user signs successfully, incrementing the counter to 1.
-      await humansPeaceTreaty.connect(signer1).signPeacePledge();
-      expect(await humansPeaceTreaty.totalSignatures()).to.equal(1);
+    it("reverts when the address already signed", async function () {
+      await treaty.connect(alice).signPeacePledge("");
+      await expect(treaty.connect(alice).signPeacePledge("")).to.be.revertedWithCustomError(
+        treaty,
+        "AlreadySigned"
+      );
+      expect(await treaty.totalSignatures()).to.equal(1);
+    });
 
-      // The second attempt from the same user is reverted.
-      await expect(
-        humansPeaceTreaty.connect(signer1).signPeacePledge()
-      ).to.be.revertedWith("HumansPeaceTreaty: You have already signed this pledge.");
-
-      // This test verifies that the counter remains unchanged after the failed transaction.
-      expect(await humansPeaceTreaty.totalSignatures()).to.equal(1);
+    it("accepts a message of 280 bytes and rejects a longer one", async function () {
+      await treaty.connect(alice).signPeacePledge("a".repeat(280));
+      await expect(treaty.connect(bob).signPeacePledge("a".repeat(281))).to.be.revertedWithCustomError(
+        treaty,
+        "MessageTooLong"
+      );
     });
   });
 
-  // Test suite for the `proveCommitment` function
-  describe("Proving Commitment (proveCommitment)", function () {
-    beforeEach(async function() {
-      // A user must have already signed, setting the initial counter to 1.
-      await humansPeaceTreaty.connect(signer1).signPeacePledge();
+  describe("#proveCommitment", function () {
+    it("reverts for an address that did not sign", async function () {
+      await expect(treaty.connect(alice).proveCommitment("")).to.be.revertedWithCustomError(
+        treaty,
+        "NotSigned"
+      );
     });
 
-    it("should NOT increment the counter when a user proves commitment", async function () {
-      // The counter is 1 from the signature in `beforeEach`.
-      expect(await humansPeaceTreaty.totalSignatures()).to.equal(1);
-
-      // The user now calls `proveCommitment`.
-      await humansPeaceTreaty.connect(signer1).proveCommitment();
-
-      // This test verifies that the counter is not affected by proving commitment.
-      expect(await humansPeaceTreaty.totalSignatures()).to.equal(1);
+    it("reverts before the interval, counted from the signature", async function () {
+      const signedAt = await blockOf(await treaty.connect(alice).signPeacePledge(""));
+      expect(await treaty.nextProofBlock(alice.address)).to.equal(signedAt + INTERVAL);
+      await mine(INTERVAL - 2);
+      await expect(treaty.connect(alice).proveCommitment(""))
+        .to.be.revertedWithCustomError(treaty, "ProofTooSoon")
+        .withArgs(signedAt + INTERVAL);
     });
 
-    it("should allow a signatory to prove their commitment, updating the lastProofBlock", async function () {
-        const initialPledge = await humansPeaceTreaty.pledges(signer1.address);
-        const initialProofBlock = initialPledge.lastProofBlock;
-  
-        await mine(10);
-  
-        const proveTx = await humansPeaceTreaty.connect(signer1).proveCommitment();
-        const proveReceipt = await proveTx.wait();
-        const newProofBlock = proveReceipt.blockNumber;
-  
-        const updatedPledge = await humansPeaceTreaty.pledges(signer1.address);
-        expect(updatedPledge.lastProofBlock).to.equal(newProofBlock);
-        expect(updatedPledge.lastProofBlock).to.be.greaterThan(initialProofBlock);
-      });
+    it("records a proof after the interval and keeps the signature block", async function () {
+      const signedAt = await blockOf(await treaty.connect(alice).signPeacePledge(""));
+      await mine(INTERVAL - 1);
+      const tx = await treaty.connect(alice).proveCommitment("Still here");
+      const provedAt = await blockOf(tx);
+      await expect(tx).to.emit(treaty, "CommitmentProven").withArgs(alice.address, provedAt, "Still here");
+
+      const signature = await treaty.getSignature(alice.address);
+      expect(provedAt).to.equal(signedAt + INTERVAL);
+      expect(signature.signedAtBlock).to.equal(signedAt);
+      expect(signature.lastProofBlock).to.equal(provedAt);
+      expect(signature.proofs).to.equal(1);
+      expect(await treaty.totalProofs()).to.equal(1);
+      expect(await treaty.totalSignatures()).to.equal(1);
+    });
+
+    it("counts the next interval from the last proof", async function () {
+      await treaty.connect(alice).signPeacePledge("");
+      await mine(INTERVAL);
+      const provedAt = await blockOf(await treaty.connect(alice).proveCommitment(""));
+      await expect(treaty.connect(alice).proveCommitment(""))
+        .to.be.revertedWithCustomError(treaty, "ProofTooSoon")
+        .withArgs(provedAt + INTERVAL);
+      await mine(INTERVAL);
+      await treaty.connect(alice).proveCommitment("");
+      expect((await treaty.getSignature(alice.address)).proofs).to.equal(2);
+      expect(await treaty.totalProofs()).to.equal(2);
+    });
+  });
+
+  describe("#revokePledge", function () {
+    it("reverts for an address that did not sign", async function () {
+      await expect(treaty.connect(alice).revokePledge("")).to.be.revertedWithCustomError(
+        treaty,
+        "NotSigned"
+      );
+    });
+
+    it("removes the signature, discounts it and emits the message", async function () {
+      await treaty.connect(alice).signPeacePledge("");
+      await treaty.connect(bob).signPeacePledge("");
+      const tx = await treaty.connect(alice).revokePledge("Changed my mind");
+      await expect(tx)
+        .to.emit(treaty, "PledgeRevoked")
+        .withArgs(alice.address, await blockOf(tx), "Changed my mind");
+
+      const signature = await treaty.getSignature(alice.address);
+      expect(signature.signed).to.be.false;
+      expect(signature.signedAtBlock).to.equal(0);
+      expect(signature.lastProofBlock).to.equal(0);
+      expect(await treaty.hasSigned(alice.address)).to.be.false;
+      expect(await treaty.nextProofBlock(alice.address)).to.equal(0);
+      expect(await treaty.totalSignatures()).to.equal(1);
+    });
+
+    it("allows signing again as a new signature", async function () {
+      await treaty.connect(alice).signPeacePledge("");
+      await mine(INTERVAL);
+      await treaty.connect(alice).proveCommitment("");
+      await treaty.connect(alice).revokePledge("");
+      const signedAgain = await blockOf(await treaty.connect(alice).signPeacePledge(""));
+
+      const signature = await treaty.getSignature(alice.address);
+      expect(signature.signed).to.be.true;
+      expect(signature.signedAtBlock).to.equal(signedAgain);
+      expect(signature.proofs).to.equal(0);
+      expect(await treaty.totalSignatures()).to.equal(1);
+    });
   });
 });

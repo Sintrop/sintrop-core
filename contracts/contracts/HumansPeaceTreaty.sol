@@ -3,111 +3,152 @@ pragma solidity ^0.8.20;
 
 /**
  * @title HumansPeaceTreaty
- * @notice Enough violence. Enough war. We want peace! 
- * Sign this pledge if you agree on this Humans Peace Treaty and demand commitment to peace from others. 
- * @dev This contract allows individuals to digitally sign a public pledge/promise for peace
- * and to periodically prove their ongoing commitment. It acts as an immutable ledger
- * of peace commitments.
+ * @notice Enough violence. Enough war. We want peace!
+ * Sign this pledge if you agree on this Humans Peace Treaty and demand commitment to peace from others.
+ * @dev A public, permanent record of peace commitments. Each signatory can prove their ongoing
+ * commitment from time to time and can revoke their signature.
+ * Totals count addresses, so they show participation, not a number of unique people.
  */
 contract HumansPeaceTreaty {
-  // --- Custom Data Structures ---
+  // --- Constants ---
 
-  /**
-   * @dev Holds the data for each signatory.
-   * It tracks both the initial pledge and the last time commitment was proven.
-   */
+  /// @dev The pledge every signatory agrees to.
+  string private constant PLEDGE =
+    "I hereby commit myself to the principles of peace and non-violence. I recognize the inherent "
+    "dignity and worth of every individual, regardless of origin, belief, or status. With the "
+    "exception of defending myself or others from imminent harm, I pledge to abstain from physical "
+    "violence, theft, and any act intended to kill or make harm to another human being.";
+
+  /// @notice Minimum number of blocks between two proofs of commitment (about one week).
+  uint256 public constant MIN_PROOF_INTERVAL = 46_500;
+
+  /// @notice Maximum length, in bytes, of the optional messages recorded in the events.
+  uint256 public constant MAX_MESSAGE_LENGTH = 280;
+
+  // --- Data ---
+
+  /// @dev Data of each address, packed in a single storage slot.
   struct Signature {
-    bool hasSigned; // True if the address has made the initial pledge.
-    uint256 lastProofBlock; // The block number of the last commitment proof.
+    uint64 signedAtBlock;
+    uint64 lastProofBlock;
+    uint32 proofs;
+    bool signed;
   }
+
+  mapping(address => Signature) private signatures;
+
+  /// @notice Number of valid signatures.
+  uint256 public totalSignatures;
+
+  /// @notice Number of proofs of commitment made by all signatories in this version.
+  uint256 public totalProofs;
 
   // --- Events ---
 
-  /**
-   * @dev Emitted when a new address signs the peace pledge.
-   * @param signer The address of the individual who signed.
-   * @param blockNumber The block number when the pledge was made.
-   */
-  event PledgeSigned(address indexed signer, uint256 blockNumber);
+  /// @notice A new signature, with an optional message of the signatory.
+  event PledgeSigned(address indexed signer, uint256 blockNumber, string message);
 
-  /**
-   * @dev Emitted when a signatory proves their ongoing commitment.
-   * @param prover The address of the individual proving their commitment.
-   * @param blockNumber The block number of the proof.
-   */
-  event CommitmentProven(address indexed prover, uint256 blockNumber);
+  /// @notice A proof of ongoing commitment, with an optional message.
+  event CommitmentProven(address indexed prover, uint256 blockNumber, string message);
 
-  // --- State Variables ---
+  /// @notice A revoked signature, with an optional message.
+  event PledgeRevoked(address indexed signer, uint256 blockNumber, string message);
 
-  /**
-   * @dev A public mapping from an address to their Signature data.
-   */
-  mapping(address => Signature) public pledges;
+  // --- Errors ---
 
-  /**
-   * @dev A public counter for the total number of unique addresses that
-   * have signed the peace pledge.
-   */
-  uint256 public totalSignatures;
+  error AlreadySigned();
+  error NotSigned();
+  error ProofTooSoon(uint256 nextProofBlock);
+  error MessageTooLong();
 
   // --- Functions ---
 
+  /// @notice Text of the pledge every signatory agrees to.
+  function pledgeText() external pure returns (string memory) {
+    return PLEDGE;
+  }
+
   /**
-   * @notice By calling this function, you are making a solemn, public, and permanent declaration.
-   * This action on the blockchain signifies your personal commitment to a universal peace treaty.
-   *
-   * THE PLEDGE:
-   * "I hereby commit myself to the principles of peace and non-violence. I recognize the
-   * inherent dignity and worth of every individual, regardless of origin, belief, or
-   * status. With the exception of defending myself or others from imminent harm, I pledge
-   * to abstain from physical violence, theft, and any act intended to kill or make harm to
-   * another human being."
-   *
-   * @dev This function sets the caller's `hasSigned` status to true and initializes
-   * their `lastProofBlock` to the current block number. It can only be called once per address.
+   * @notice Signs the pledge: a solemn, public and permanent declaration of your commitment to
+   * peace. Signing is also the first proof of commitment.
+   * @param message Optional message, recorded only in the event (up to MAX_MESSAGE_LENGTH bytes).
    */
-  function signPeacePledge() external {
-    // Requirement: The caller must not have already signed the pledge.
-    require(!pledges[msg.sender].hasSigned, "HumansPeaceTreaty: You have already signed this pledge.");
+  function signPeacePledge(string calldata message) external {
+    _checkMessage(message);
+    Signature storage signature = signatures[msg.sender];
+    if (signature.signed) revert AlreadySigned();
 
-    // State change: Record the new signature.
-    // The act of signing is itself the first proof of commitment.
-    pledges[msg.sender] = Signature({ hasSigned: true, lastProofBlock: block.number });
-
-    // State change: Increment the total number of signatures.
+    signature.signed = true;
+    signature.signedAtBlock = uint64(block.number);
+    signature.lastProofBlock = uint64(block.number);
     totalSignatures++;
 
-    // Emit an event to log this action.
-    emit PledgeSigned(msg.sender, block.number);
+    emit PledgeSigned(msg.sender, block.number, message);
   }
 
   /**
-   * @notice Call this function to reaffirm your pledge. This updates your public record
-   * to show a recent, on-chain proof of your ongoing commitment.
-   * @dev This function can only be called by addresses that have already signed the pledge.
-   * It updates the `lastProofBlock` for the `msg.sender` to the current block number.
+   * @notice Reaffirms your pledge. Allowed once every MIN_PROOF_INTERVAL blocks, counted from your
+   * signature or your last proof.
+   * @param message Optional message, recorded only in the event (up to MAX_MESSAGE_LENGTH bytes).
    */
-  function proveCommitment() external {
-    // Requirement: The caller must have signed the pledge before they can prove it.
-    require(
-      pledges[msg.sender].hasSigned,
-      "HumansPeaceTreaty: You must sign the pledge first before proving commitment."
-    );
+  function proveCommitment(string calldata message) external {
+    _checkMessage(message);
+    Signature storage signature = signatures[msg.sender];
+    if (!signature.signed) revert NotSigned();
+    uint256 next = uint256(signature.lastProofBlock) + MIN_PROOF_INTERVAL;
+    if (block.number < next) revert ProofTooSoon(next);
 
-    // State change: Update the last proof block to the current block.
-    pledges[msg.sender].lastProofBlock = block.number;
+    signature.lastProofBlock = uint64(block.number);
+    signature.proofs++;
+    totalProofs++;
 
-    // Emit an event to log this reaffirmation.
-    emit CommitmentProven(msg.sender, block.number);
+    emit CommitmentProven(msg.sender, block.number, message);
   }
 
   /**
-   * @notice A simple way to check if an address has signed the initial pledge.
-   * @param account The address you want to check.
-   * @return A boolean value: 'true' if the address has signed, 'false' otherwise.
+   * @notice Revokes your signature. You can sign again later, as a new signature.
+   * @param message Optional message, recorded only in the event (up to MAX_MESSAGE_LENGTH bytes).
    */
+  function revokePledge(string calldata message) external {
+    _checkMessage(message);
+    Signature storage signature = signatures[msg.sender];
+    if (!signature.signed) revert NotSigned();
+
+    delete signatures[msg.sender];
+    totalSignatures--;
+
+    emit PledgeRevoked(msg.sender, block.number, message);
+  }
+
+  /// @notice Whether `account` has a valid signature.
   function hasSigned(address account) external view returns (bool) {
-    // Returns the 'hasSigned' flag from the account's Signature struct.
-    return pledges[account].hasSigned;
+    return signatures[account].signed;
+  }
+
+  /**
+   * @notice Signature data of `account`.
+   * @return signed Whether the signature is valid.
+   * @return signedAtBlock Block of the signature.
+   * @return lastProofBlock Block of the signature or of the last proof of commitment.
+   * @return proofs Number of proofs made after the signature.
+   */
+  function getSignature(
+    address account
+  ) external view returns (bool signed, uint256 signedAtBlock, uint256 lastProofBlock, uint256 proofs) {
+    Signature memory signature = signatures[account];
+    return (signature.signed, signature.signedAtBlock, signature.lastProofBlock, signature.proofs);
+  }
+
+  /// @notice First block in which `account` can prove commitment again (0 when not signed).
+  function nextProofBlock(address account) external view returns (uint256) {
+    Signature memory signature = signatures[account];
+    if (!signature.signed) return 0;
+    return uint256(signature.lastProofBlock) + MIN_PROOF_INTERVAL;
+  }
+
+  // --- Internal ---
+
+  function _checkMessage(string calldata message) private pure {
+    if (bytes(message).length > MAX_MESSAGE_LENGTH) revert MessageTooLong();
   }
 }
