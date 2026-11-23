@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
 import { compileSolidity, CompileRequest, DeploymentFiles, writeDeployment } from './compiler'
+import { ipfsAdd, IpfsAddRequest } from './ipfs'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 //@ts-ignore
@@ -55,6 +56,7 @@ app.whenReady().then(() => {
   })
 
   ipcMain.handle('solidity:compile', (_, request: CompileRequest) => compileSolidity(request))
+  ipcMain.handle('ipfs:add', (_, request: IpfsAddRequest) => ipfsAdd(request))
 
   ipcMain.handle('deployment:save', async (event, files: Omit<DeploymentFiles, 'folder'>) => {
     const window = BrowserWindow.fromWebContents(event.sender)

@@ -1,14 +1,28 @@
-import { ChangeEvent, JSX, useState } from 'react'
+import { ChangeEvent, JSX, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Abi, AbiParameter, encodeDeployData, getAddress, Hex } from 'viem'
 import { useAccount, useConnect, useWaitForTransactionReceipt } from 'wagmi'
-import { MdCheckCircle, MdClose, MdError, MdUploadFile, MdFolderOpen } from 'react-icons/md'
+import { useNavigate } from 'react-router-dom'
+import {
+  MdCheckCircle,
+  MdClose,
+  MdError,
+  MdUploadFile,
+  MdFolderOpen,
+  MdWarningAmber
+} from 'react-icons/md'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
 import { useDeployContract } from '@renderer/hooks/useSintropTransaction'
 import { sintrop } from '@renderer/chains/sintrop'
 import { Card, CopyRow } from '@renderer/explorer/components/ui'
-import { AddressLink } from '@renderer/explorer/components/links'
+import { SettingsContext } from '@renderer/contexts/SettingsContext'
+import {
+  IpfsPublication,
+  keepLocally,
+  publishSources,
+  rememberPublished
+} from '@renderer/lib/contractSource'
 import {
   codeSize,
   compile,
@@ -31,6 +45,13 @@ const secondary =
   'flex items-center gap-2 h-10 px-4 rounded-xl bg-card-2 border border-border text-white text-sm font-semibold hover:cursor-pointer disabled:opacity-40 disabled:cursor-default'
 
 type Verification = 'match' | 'mismatch' | 'empty' | 'checking' | 'error'
+
+type IpfsState =
+  | { state: 'idle' }
+  | { state: 'uploading' }
+  | { state: 'done'; publication: IpfsPublication }
+  | { state: 'failed'; error: string; data: Hex }
+  | { state: 'skipped' }
 
 /** Reads the chosen .sol files; a folder keeps its paths without the top folder name. */
 async function readFiles(list: FileList | null): Promise<Record<string, string>> {
@@ -108,6 +129,8 @@ export function DeployPage(): JSX.Element {
   const { t, i18n } = useTranslation()
   const { isConnected } = useAccount()
   const { connect, connectors } = useConnect()
+  const navigate = useNavigate()
+  const { ipfsApiUrl } = useContext(SettingsContext)
   const [sources, setSources] = useState<Record<string, string>>({})
   const [settings, setSettings] = useState<CompileSettings>(DEFAULT_SETTINGS)
   const [compiling, setCompiling] = useState(false)
@@ -117,7 +140,7 @@ export function DeployPage(): JSX.Element {
   const [args, setArgs] = useState<string[]>([])
   const [argsError, setArgsError] = useState<string>()
   const [showTx, setShowTx] = useState(false)
-  const [verification, setVerification] = useState<Verification>()
+  const [ipfs, setIpfs] = useState<IpfsState>({ state: 'idle' })
   const [existing, setExisting] = useState('')
   const [existingVerification, setExistingVerification] = useState<Verification>()
   const [version, setVersion] = useState('v1')
@@ -136,6 +159,17 @@ export function DeployPage(): JSX.Element {
   const warnings = result?.messages.filter((m) => m.severity !== 'error') ?? []
   const deployedAddress = receipt.data?.contractAddress ?? undefined
   const size = contract ? codeSize(contract.deployedBytecode) : 0
+  const deployedName = contract?.name
+
+  useEffect(() => {
+    if (deployedAddress && deployedName) {
+      rememberPublished({
+        address: getAddress(deployedAddress),
+        name: deployedName,
+        publishedAt: new Date().toISOString()
+      })
+    }
+  }, [deployedAddress, deployedName])
 
   async function addFiles(e: ChangeEvent<HTMLInputElement>): Promise<void> {
     const files = await readFiles(e.target.files)
@@ -156,7 +190,7 @@ export function DeployPage(): JSX.Element {
   async function runCompile(): Promise<void> {
     setCompiling(true)
     setCompileError(undefined)
-    setVerification(undefined)
+    setIpfs({ state: 'idle' })
     setSavedTo(undefined)
     try {
       const output = await compile(sources, settings)
@@ -171,8 +205,8 @@ export function DeployPage(): JSX.Element {
     }
   }
 
-  function publish(): void {
-    if (!contract) return
+  async function publish(): Promise<void> {
+    if (!contract || !result) return
     setArgsError(undefined)
     let parsed: unknown[]
     try {
@@ -186,8 +220,42 @@ export function DeployPage(): JSX.Element {
       bytecode: contract.bytecode as Hex,
       args: parsed
     })
-    setVerification(undefined)
     setSavedTo(undefined)
+    // the metadata and sources go to IPFS first, so anyone can read the code from the address
+    setIpfs({ state: 'uploading' })
+    try {
+      const publication = await publishSources(contract, result.sources, ipfsApiUrl)
+      setIpfs({ state: 'done', publication })
+    } catch (error) {
+      setIpfs({
+        state: 'failed',
+        error: error instanceof Error ? error.message : String(error),
+        data
+      })
+      return
+    }
+    send(data)
+  }
+
+  /** Sends the sources of the published contract to IPFS, also after the deploy. */
+  async function uploadSources(): Promise<void> {
+    if (!contract || !result) return
+    setIpfs({ state: 'uploading' })
+    try {
+      setIpfs({
+        state: 'done',
+        publication: await publishSources(contract, result.sources, ipfsApiUrl)
+      })
+    } catch (error) {
+      setIpfs({
+        state: 'failed',
+        error: error instanceof Error ? error.message : String(error),
+        data: '0x'
+      })
+    }
+  }
+
+  function send(data: Hex): void {
     setShowTx(true)
     deployTx.deploy(data)
   }
@@ -227,7 +295,7 @@ export function DeployPage(): JSX.Element {
   const fileNames = Object.keys(sources).sort()
 
   return (
-    <ScreenPage pageTitle={t('deploy.title')} subtitle={t('deploy.subtitle')}>
+    <ScreenPage pageTitle={t('deploy.title')} subtitle={t('deploy.subtitle')} showBack>
       <Card title={t('deploy.filesTitle')}>
         <div className="flex flex-col gap-3 py-3">
           <p className="text-sm text-gray-300">{t('deploy.filesHint')}</p>
@@ -343,7 +411,7 @@ export function DeployPage(): JSX.Element {
                     onChange={(e) => {
                       setSelected(e.target.value)
                       setArgs([])
-                      setVerification(undefined)
+                      setIpfs({ state: 'idle' })
                       setExistingVerification(undefined)
                     }}
                   >
@@ -376,8 +444,12 @@ export function DeployPage(): JSX.Element {
               {argsError && <p className="text-red-300 text-sm">{argsError}</p>}
               <p className="text-xs text-muted">{t('deploy.publishHint')}</p>
               {isConnected ? (
-                <button className={primary} disabled={size > MAX_CODE_SIZE} onClick={publish}>
-                  {t('deploy.publish')}
+                <button
+                  className={primary}
+                  disabled={size > MAX_CODE_SIZE || ipfs.state === 'uploading'}
+                  onClick={publish}
+                >
+                  {ipfs.state === 'uploading' ? t('deploy.uploadingSources') : t('deploy.publish')}
                 </button>
               ) : (
                 <button className={primary} onClick={() => connect({ connector: connectors[0] })}>
@@ -385,19 +457,72 @@ export function DeployPage(): JSX.Element {
                 </button>
               )}
 
-              {deployedAddress && (
-                <div className="flex flex-col gap-3 pt-3 border-t border-border">
-                  <p className="text-sm text-white font-semibold">{t('deploy.published')}</p>
-                  <AddressLink address={deployedAddress} copy />
-                  <div className="flex items-center gap-3">
+              {ipfs.state === 'failed' && !deployedAddress && (
+                <div className="flex flex-col gap-3 p-4 rounded-xl bg-amber-400/10 border border-amber-400/30">
+                  <p className="flex gap-2 text-sm text-amber-100">
+                    <MdWarningAmber size={18} className="text-amber-300 shrink-0" />
+                    {t('deploy.ipfsFailed', { error: ipfs.error })}
+                  </p>
+                  <div className="flex gap-2">
+                    <button className={secondary} onClick={publish}>
+                      {t('deploy.tryAgain')}
+                    </button>
                     <button
                       className={secondary}
-                      onClick={() => verify(deployedAddress, setVerification)}
+                      onClick={() => {
+                        const data = ipfs.data
+                        if (contract && result) keepLocally(contract, result.sources)
+                        setIpfs({ state: 'skipped' })
+                        send(data)
+                      }}
                     >
-                      {t('deploy.verify')}
+                      {t('deploy.publishWithoutSources')}
                     </button>
-                    <VerificationResult status={verification} />
                   </div>
+                </div>
+              )}
+
+              {deployedAddress && (
+                <div className="flex flex-col gap-3 pt-3 border-t border-border">
+                  <p className="flex items-center gap-2 text-sm text-white font-semibold">
+                    <MdCheckCircle size={18} className="text-accent" />
+                    {t('deploy.published')}
+                  </p>
+                  <p className="text-xs text-muted">{t('deploy.copyAddressHint')}</p>
+                  <CopyRow value={getAddress(deployedAddress)} mono />
+                  <button
+                    className={primary}
+                    onClick={() => navigate(`/contract/${getAddress(deployedAddress)}`)}
+                  >
+                    {t('deploy.openContract')}
+                  </button>
+                  {ipfs.state === 'done' && ipfs.publication.problems.length === 0 && (
+                    <p className="text-xs text-muted">{t('deploy.sourcesPublished')}</p>
+                  )}
+                  {ipfs.state === 'done' && ipfs.publication.problems.length > 0 && (
+                    <p className="flex gap-2 text-xs text-amber-100">
+                      <MdWarningAmber size={16} className="text-amber-300 shrink-0" />
+                      {t('deploy.sourcesProblems', {
+                        files: ipfs.publication.problems.join(', ')
+                      })}
+                    </p>
+                  )}
+                  {(ipfs.state === 'skipped' || ipfs.state === 'failed') && (
+                    <div className="flex flex-col items-start gap-2">
+                      <p className="flex gap-2 text-xs text-amber-100">
+                        <MdWarningAmber size={16} className="text-amber-300 shrink-0" />
+                        {ipfs.state === 'failed'
+                          ? t('deploy.ipfsFailed', { error: ipfs.error })
+                          : t('deploy.sourcesSkipped')}
+                      </p>
+                      <button className={secondary} onClick={uploadSources}>
+                        {t('deploy.uploadSources')}
+                      </button>
+                    </div>
+                  )}
+                  {ipfs.state === 'uploading' && (
+                    <p className="text-xs text-muted">{t('deploy.uploadingSources')}</p>
+                  )}
                   <div className="flex items-end gap-2">
                     <label className="flex flex-col gap-1.5 w-28">
                       <span className="text-xs text-muted">{t('deploy.version')}</span>

@@ -13,6 +13,8 @@ import { NetworkPage } from './pages/NetworkPage/NetworkPage'
 import { MyTokensPage } from './pages/MyTokensPage/MyTokensPage'
 import { MiningPage } from './pages/MiningPage/MiningPage'
 import { DeployPage } from './pages/DeployPage/DeployPage'
+import { ContractsPage } from './pages/ContractsPage/ContractsPage'
+import { ContractPage } from './pages/ContractPage/ContractPage'
 import { SinswapPage } from './pages/SinswapPage/SinswapPage'
 import { IpfsPage } from './pages/IpfsPage/IpfsPage'
 import { SettingsPage } from './pages/SettingsPage/SettingsPage'
@@ -32,6 +34,8 @@ export function AppRoutes(): React.JSX.Element {
         <Route path="/network" element={<NetworkPage />} />
         <Route path="/my-tokens" element={<MyTokensPage />} />
         <Route path="/mining" element={<MiningPage />} />
+        <Route path="/contracts" element={<ContractsPage />} />
+        <Route path="/contract/:address" element={<ContractPage />} />
         <Route path="/deploy" element={<DeployPage />} />
         <Route path="/sinswap" element={<SinswapPage />} />
         <Route path="/ipfs" element={<IpfsPage />} />

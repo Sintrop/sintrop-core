@@ -6,6 +6,11 @@ declare global {
     api: {
       compileSolidity: (request: unknown) => Promise<unknown>
       saveDeployment: (files: unknown) => Promise<string | null>
+      ipfsAdd: (request: {
+        apiUrl: string
+        data: string | Uint8Array
+        query: string
+      }) => Promise<string>
     }
   }
 }

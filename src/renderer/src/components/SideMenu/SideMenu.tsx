@@ -9,7 +9,7 @@ import {
   MdDashboard,
   MdHub,
   MdMemory,
-  MdPublish,
+  MdDescription,
   MdSearch,
   MdSettings,
   MdSwapHoriz
@@ -35,7 +35,12 @@ export function SideMenu(): JSX.Element {
         <NavItem icon={MdAccountBalanceWallet} label={t('menu.myTokens')} path="/my-tokens" />
         <NavItem icon={MdSwapHoriz} label="Sinswap" path="/sinswap" />
         <NavItem icon={MdApps} label={t('menu.apps')} path="/apps" />
-        <NavItem icon={MdPublish} label={t('menu.deploy')} path="/deploy" />
+        <NavItem
+          icon={MdDescription}
+          label={t('menu.contracts')}
+          path="/contracts"
+          also={['/contract/', '/deploy']}
+        />
         <NavItem icon={MdHub} label={t('menu.network')} path="/network" />
         <NavItem icon={MdMemory} label={t('menu.mining')} path="/mining" />
         <NavItem icon={MdCloudUpload} label={t('menu.ipfs')} path="/ipfs" />
@@ -52,12 +57,15 @@ interface NavItemProps {
   icon: IconType
   label: string
   path: string
+  /** other routes that belong to this item */
+  also?: string[]
 }
 
-function NavItem({ icon: Icon, label, path }: NavItemProps): JSX.Element {
+function NavItem({ icon: Icon, label, path, also = [] }: NavItemProps): JSX.Element {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const active = path === '/' ? pathname === '/' : pathname.startsWith(path)
+  const active =
+    path === '/' ? pathname === '/' : [path, ...also].some((prefix) => pathname.startsWith(prefix))
 
   return (
     <button

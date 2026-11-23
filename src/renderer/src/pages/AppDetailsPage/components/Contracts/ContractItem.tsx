@@ -106,7 +106,7 @@ interface MethodGroupProps {
   contract: AppContract
 }
 
-function MethodGroup({ title, methods, contract }: MethodGroupProps): JSX.Element {
+export function MethodGroup({ title, methods, contract }: MethodGroupProps): JSX.Element {
   return (
     <div className="flex flex-col gap-2 min-w-0">
       <p className="text-muted text-xs font-bold uppercase tracking-wide">

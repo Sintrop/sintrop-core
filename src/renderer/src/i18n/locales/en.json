@@ -8,7 +8,7 @@
     "explorer": "Explorer",
     "myTokens": "My tokens",
     "mining": "Mining",
-    "deploy": "Publish contract"
+    "contracts": "Contracts"
   },
   "header": {
     "connectWallet": "Connect wallet",
@@ -238,7 +238,8 @@
     "topHolders": "Largest wallets",
     "recentTransfers": "Recent transfers",
     "totalTransfers_one": "{{count}} in total",
-    "totalTransfers_other": "{{count}} in total"
+    "totalTransfers_other": "{{count}} in total",
+    "openContract": "View code and functions"
   },
   "myTokens": {
     "title": "My tokens",
@@ -362,7 +363,17 @@
     "savedTo": "Folder saved at:",
     "prHint": "For the contract to show as verified in Sintrop Core, open a Pull Request in the repository with this folder in deployments/mainnet and the app entry in deployments/mainnet/apps.json.",
     "verifyTitle": "Verify a published contract",
-    "verifyHint": "Enter the address of a published {{name}} to check that it was built from this source code and these settings."
+    "verifyHint": "Enter the address of a published {{name}} to check that it was built from this source code and these settings.",
+    "uploadingSources": "Sending the source code to IPFS...",
+    "ipfsFailed": "The source code could not be sent to IPFS ({{error}}). Without it, other people cannot read the code or use the functions of the contract by its address.",
+    "tryAgain": "Try again",
+    "publishWithoutSources": "Publish without the source code",
+    "copyAddressHint": "Address of the new contract (click to copy):",
+    "openContract": "Open contract",
+    "sourcesPublished": "The source code was published on IPFS: anyone can open this contract by its address, check the code and use its functions.",
+    "sourcesSkipped": "The source code is not on IPFS: other people see the contract as unverified and without functions. Send it with the button below before leaving this screen; the contract address does not change.",
+    "sourcesProblems": "IPFS returned a different hash than expected for: {{files}}. The contract may show as unverified.",
+    "uploadSources": "Send the source code to IPFS"
   },
   "sinswap": {
     "subtitle": "Swap SIN and RC straight from your wallet, in liquidity pools open to anyone.",
@@ -400,5 +411,55 @@
     "pools": "Pools",
     "noPools": "No pools created yet.",
     "disclaimer": "Sinswap is the Uniswap v2 contracts published on the Sintrop network, without an administrator. Tokens stay in the pools and each person controls their own shares. Prices move with the swaps, and each person decides whether to swap or provide liquidity."
+  },
+  "contracts": {
+    "title": "Contracts",
+    "subtitle": "Open any contract of the Sintrop network by its address, read its source code and use its functions, or publish your own.",
+    "openTitle": "Open a contract",
+    "openHint": "Paste the contract address. The app reads the code on the network, fetches the source code published on IPFS and checks that it produces exactly the code on the network.",
+    "open": "Open",
+    "publishTitle": "Publish a contract",
+    "publishHint": "Compile a Solidity contract and publish it on the network with your wallet. The source code goes to IPFS too, so anyone can open the contract by its address.",
+    "publish": "Publish contract",
+    "publishedTitle": "Published from this computer",
+    "noneHere": "No contracts published from this computer yet.",
+    "localHint": "This list stays on this computer only. To open a contract anywhere else, the address is enough."
+  },
+  "contract": {
+    "title": "Contract",
+    "invalidAddress": "Invalid address.",
+    "reading": "Reading the contract on the network and its source code on IPFS...",
+    "empty": "There is no contract at this address.",
+    "badge": {
+      "app": "App verified by Sintrop",
+      "verified": "Verified code",
+      "unverified": "Unverified code",
+      "notReviewed": "Not reviewed by Sintrop"
+    },
+    "appNotice": "This contract belongs to {{name}}, an app in the list of verified apps of Sintrop Core.",
+    "openApp": "Open the {{name}} app",
+    "status": {
+      "mismatch": "The source code published on IPFS does not produce the code on the network. Do not trust the code or the functions shown.",
+      "checkFailed": "The app could not compile the source code to check it against the code on the network. Try again.",
+      "otherCompiler": "This contract was compiled with solc {{compiler}}. The app only compiles with solc {{version}}, so it could not check the code.",
+      "unavailable": "The source code could not be read from IPFS through the gateway {{gateway}}. Try again later or change the gateway in Settings.",
+      "noMetadata": "The code of this contract does not point to published source code, so the app cannot show its code or functions."
+    },
+    "notice": {
+      "verified": "The code on the network matches the source code below, but this contract was not reviewed by Sintrop. Verified code does not mean the contract is safe: read the code and only send transactions or tokens if you trust whoever published it.",
+      "unverified": "Sintrop did not review this contract and the app could not confirm its code. Any interaction is at your own risk: do not send tokens to a contract you do not know."
+    },
+    "functions": "Functions",
+    "noFunctions": "This contract has no public functions.",
+    "functionsHidden": "The functions are hidden because the code on the network does not match the published source code: they may not do what their names say.",
+    "showFunctions": "Show functions anyway",
+    "sourceCode": "Source code",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "compiledWith": "Compiled with solc {{compiler}}, {{optimizer}}, EVM {{evm}}.",
+    "optimizerOn": "optimizer on ({{runs}} runs)",
+    "optimizerOff": "optimizer off",
+    "metadataOnIpfs": "Metadata on IPFS:",
+    "retry": "Try again"
   }
 }

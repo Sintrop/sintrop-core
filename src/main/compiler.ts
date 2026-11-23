@@ -12,6 +12,11 @@ export interface CompileRequest {
   /** source path => source code */
   sources: Record<string, string>
   settings: CompileSettings
+  /**
+   * Standard JSON settings used instead of `settings`, to compile again a published contract with
+   * the exact settings recorded in its metadata.
+   */
+  standardSettings?: Record<string, unknown>
 }
 
 /** solc 0.8.27 and OpenZeppelin 5.4.0 ship with the app (worker threads read them inside app.asar too). */
@@ -28,28 +33,40 @@ const { parentPort, workerData } = require('worker_threads')
 const fs = require('fs')
 const path = require('path')
 const solc = require(workerData.solcPath)
-const { sources, settings } = workerData.request
+const { sources, settings, standardSettings } = workerData.request
 
 const byName = new Map()
 for (const file of Object.keys(sources)) byName.set(path.posix.basename(file), file)
 
-function findImports(importPath) {
-  if (sources[importPath] !== undefined) return { contents: sources[importPath] }
+// every file read through an import, so the full source set can be published with the contract
+const imported = {}
+
+function resolve(importPath) {
+  if (sources[importPath] !== undefined) return sources[importPath]
   if (importPath.startsWith('@openzeppelin/contracts/')) {
     const file = path.join(workerData.openZeppelinRoot, importPath.slice('@openzeppelin/contracts/'.length))
-    if (fs.existsSync(file)) return { contents: fs.readFileSync(file, 'utf8') }
+    if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8')
   }
   const match = byName.get(path.posix.basename(importPath))
-  if (match) return { contents: sources[match] }
-  return { error: 'File not found: ' + importPath }
+  if (match) return sources[match]
+  return undefined
+}
+
+function findImports(importPath) {
+  const contents = resolve(importPath)
+  if (contents === undefined) return { error: 'File not found: ' + importPath }
+  imported[importPath] = contents
+  return { contents }
 }
 
 const input = {
   language: 'Solidity',
   sources: Object.fromEntries(Object.entries(sources).map(([file, content]) => [file, { content }])),
   settings: {
-    optimizer: { enabled: settings.optimizer, runs: settings.runs },
-    evmVersion: settings.evmVersion,
+    ...(standardSettings ?? {
+      optimizer: { enabled: settings.optimizer, runs: settings.runs },
+      evmVersion: settings.evmVersion
+    }),
     outputSelection: {
       '*': {
         '*': ['abi', 'evm.bytecode.object', 'evm.deployedBytecode.object', 'evm.deployedBytecode.immutableReferences', 'metadata']
@@ -59,7 +76,7 @@ const input = {
 }
 
 const output = JSON.parse(solc.compile(JSON.stringify(input), { import: findImports }))
-parentPort.postMessage({ output, version: solc.version(), input })
+parentPort.postMessage({ output, version: solc.version(), sources: { ...sources, ...imported } })
 `
 
 export function compileSolidity(request: CompileRequest): Promise<unknown> {

@@ -27,12 +27,16 @@ export interface CompiledContract {
   deployedBytecode: string
   immutableReferences: Record<string, { start: number; length: number }[]>
   usesOpenZeppelin: boolean
+  /** metadata JSON exactly as solc wrote it: its IPFS hash is embedded in the bytecode */
+  metadata: string
 }
 
 export interface CompileResult {
   version: string
   messages: CompilerMessage[]
   contracts: CompiledContract[]
+  /** every source read by the compiler, imports included (path => code) */
+  sources: Record<string, string>
 }
 
 interface SolcOutput {
@@ -58,15 +62,18 @@ interface SolcOutput {
 
 export async function compile(
   sources: Record<string, string>,
-  settings: CompileSettings
+  settings: CompileSettings,
+  standardSettings?: Record<string, unknown>
 ): Promise<CompileResult> {
-  const { output, version } = (await window.api.compileSolidity({ sources, settings })) as {
+  const response = (await window.api.compileSolidity({ sources, settings, standardSettings })) as {
     output: SolcOutput
     version: string
+    sources: Record<string, string>
   }
+  const { output, version } = response
   const contracts: CompiledContract[] = []
   for (const [file, byName] of Object.entries(output.contracts ?? {})) {
-    // only the uploaded files; imported libraries are compiled but not offered for publishing
+    // only the given files; imported libraries are compiled but not offered for publishing
     if (sources[file] === undefined) continue
     for (const [name, contract] of Object.entries(byName)) {
       if (!contract.evm.bytecode.object) continue // interfaces and abstract contracts
@@ -78,11 +85,12 @@ export async function compile(
         bytecode: `0x${contract.evm.bytecode.object}`,
         deployedBytecode: `0x${contract.evm.deployedBytecode.object}`,
         immutableReferences: contract.evm.deployedBytecode.immutableReferences ?? {},
-        usesOpenZeppelin: contract.metadata.includes('@openzeppelin/contracts/')
+        usesOpenZeppelin: contract.metadata.includes('@openzeppelin/contracts/'),
+        metadata: contract.metadata
       })
     }
   }
-  return { version, messages: output.errors ?? [], contracts }
+  return { version, messages: output.errors ?? [], contracts, sources: response.sources ?? sources }
 }
 
 export const codeSize = (hex: string): number => (hex.length - 2) / 2
@@ -97,7 +105,7 @@ function withoutMetadata(hex: string): string {
 }
 
 /** Zeroes the immutable slots, which solc leaves empty in the compiled code. */
-function withoutImmutables(
+export function withoutImmutables(
   hex: string,
   references: CompiledContract['immutableReferences']
 ): string {

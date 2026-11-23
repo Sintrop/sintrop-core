@@ -8,7 +8,13 @@ const api = {
     ipcRenderer.invoke('solidity:compile', request),
   /** Asks for a folder and writes a deployment folder there. Resolves with its path, or null. */
   saveDeployment: (files: unknown): Promise<string | null> =>
-    ipcRenderer.invoke('deployment:save', files)
+    ipcRenderer.invoke('deployment:save', files),
+  /** Adds a file through the IPFS API. Resolves with the response text of the node. */
+  ipfsAdd: (request: {
+    apiUrl: string
+    data: string | Uint8Array
+    query: string
+  }): Promise<string> => ipcRenderer.invoke('ipfs:add', request)
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

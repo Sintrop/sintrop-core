@@ -1,7 +1,7 @@
 import { JSX, useState } from 'react'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { getAddress } from 'viem'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { getBalance, getCode, getTransactionCount } from '@renderer/explorer/lib/chain'
@@ -154,8 +154,18 @@ export function AddressPage(): JSX.Element {
         ) : (
           <>
             <DataItem label={t('explorer.type')}>
-              <span className="rounded-full bg-card-2 px-2.5 py-0.5 text-xs">
-                {isContract ? t('explorer.contract') : t('explorer.account')}
+              <span className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-card-2 px-2.5 py-0.5 text-xs">
+                  {isContract ? t('explorer.contract') : t('explorer.account')}
+                </span>
+                {isContract && (
+                  <Link
+                    to={`/contract/${address}`}
+                    className="text-sm text-accent font-semibold hover:underline"
+                  >
+                    {t('explorer.openContract')}
+                  </Link>
+                )}
               </span>
             </DataItem>
             <DataItem label={t('explorer.sinBalance')}>

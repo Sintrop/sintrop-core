@@ -8,7 +8,7 @@
     "explorer": "Explorer",
     "myTokens": "Meus tokens",
     "mining": "Mineração",
-    "deploy": "Publicar contrato"
+    "contracts": "Contratos"
   },
   "header": {
     "connectWallet": "Conectar carteira",
@@ -238,7 +238,8 @@
     "topHolders": "Maiores carteiras",
     "recentTransfers": "Transferências recentes",
     "totalTransfers_one": "{{count}} no total",
-    "totalTransfers_other": "{{count}} no total"
+    "totalTransfers_other": "{{count}} no total",
+    "openContract": "Ver código e funções"
   },
   "myTokens": {
     "title": "Meus tokens",
@@ -362,7 +363,17 @@
     "savedTo": "Pasta salva em:",
     "prHint": "Para o contrato aparecer como verificado no Sintrop Core, abra um Pull Request no repositório com esta pasta em deployments/mainnet e o registro do app em deployments/mainnet/apps.json.",
     "verifyTitle": "Verificar um contrato já publicado",
-    "verifyHint": "Informe o endereço de um {{name}} já publicado para conferir se ele foi gerado por este código-fonte e por estas configurações."
+    "verifyHint": "Informe o endereço de um {{name}} já publicado para conferir se ele foi gerado por este código-fonte e por estas configurações.",
+    "uploadingSources": "Enviando o código-fonte ao IPFS...",
+    "ipfsFailed": "Não foi possível enviar o código-fonte ao IPFS ({{error}}). Sem ele, outras pessoas não conseguem ver o código nem usar as funções do contrato pelo endereço.",
+    "tryAgain": "Tentar de novo",
+    "publishWithoutSources": "Publicar sem o código-fonte",
+    "copyAddressHint": "Endereço do novo contrato (clique para copiar):",
+    "openContract": "Abrir contrato",
+    "sourcesPublished": "O código-fonte foi publicado no IPFS: qualquer pessoa pode abrir este contrato pelo endereço, conferir o código e usar as funções.",
+    "sourcesSkipped": "O código-fonte não está no IPFS: para outras pessoas o contrato aparece como não verificado e sem funções. Envie pelo botão abaixo antes de sair desta tela; o endereço do contrato não muda.",
+    "sourcesProblems": "O IPFS devolveu um hash diferente do esperado para: {{files}}. O contrato pode aparecer como não verificado.",
+    "uploadSources": "Enviar o código-fonte ao IPFS"
   },
   "sinswap": {
     "subtitle": "Troque SIN e RC direto pela sua carteira, em pools de liquidez abertas a qualquer pessoa.",
@@ -400,5 +411,55 @@
     "pools": "Pools",
     "noPools": "Nenhum pool criado ainda.",
     "disclaimer": "O Sinswap são contratos da Uniswap v2 publicados na rede Sintrop, sem administrador. Os tokens ficam nos pools e cada pessoa controla as próprias cotas. Os preços variam com as trocas, e cada pessoa decide se troca ou fornece liquidez."
+  },
+  "contracts": {
+    "title": "Contratos",
+    "subtitle": "Abra qualquer contrato da rede Sintrop pelo endereço, veja o código-fonte e use as funções, ou publique o seu.",
+    "openTitle": "Abrir um contrato",
+    "openHint": "Cole o endereço do contrato. O app lê o código na rede, busca o código-fonte publicado no IPFS e confere se ele gera exatamente o código que está na rede.",
+    "open": "Abrir",
+    "publishTitle": "Publicar um contrato",
+    "publishHint": "Compile um contrato em Solidity e publique na rede pela sua carteira. O código-fonte vai junto para o IPFS, e qualquer pessoa pode abrir o contrato pelo endereço.",
+    "publish": "Publicar contrato",
+    "publishedTitle": "Publicados neste computador",
+    "noneHere": "Nenhum contrato publicado por este computador ainda.",
+    "localHint": "Esta lista fica só neste computador. Para abrir um contrato em outro lugar, basta o endereço."
+  },
+  "contract": {
+    "title": "Contrato",
+    "invalidAddress": "Endereço inválido.",
+    "reading": "Lendo o contrato na rede e o código-fonte no IPFS...",
+    "empty": "Não há contrato neste endereço.",
+    "badge": {
+      "app": "App verificado pela Sintrop",
+      "verified": "Código verificado",
+      "unverified": "Código não verificado",
+      "notReviewed": "Não revisado pela Sintrop"
+    },
+    "appNotice": "Este contrato faz parte de {{name}}, um app da lista de apps verificados do Sintrop Core.",
+    "openApp": "Ver o app {{name}}",
+    "status": {
+      "mismatch": "O código-fonte publicado no IPFS não gera o código que está na rede. Não confie no código nem nas funções mostradas.",
+      "checkFailed": "O app não conseguiu compilar o código-fonte para conferir com o código da rede. Tente de novo.",
+      "otherCompiler": "Este contrato foi compilado com o solc {{compiler}}. O app compila só com o solc {{version}}, então não conseguiu conferir o código.",
+      "unavailable": "Não foi possível ler o código-fonte no IPFS pelo gateway {{gateway}}. Tente de novo mais tarde ou troque o gateway nas Configurações.",
+      "noMetadata": "O código deste contrato não aponta para um código-fonte publicado, então o app não consegue mostrar o código nem as funções."
+    },
+    "notice": {
+      "verified": "O código na rede corresponde ao código-fonte abaixo, mas este contrato não foi revisado pela Sintrop. Código verificado não quer dizer que o contrato é seguro: leia o código e só envie transações ou tokens se confiar em quem o publicou.",
+      "unverified": "A Sintrop não revisou este contrato e o app não conseguiu confirmar o código dele. Qualquer interação é por sua conta e risco: não envie tokens a um contrato que você não conhece."
+    },
+    "functions": "Funções",
+    "noFunctions": "Este contrato não tem funções públicas.",
+    "functionsHidden": "As funções estão ocultas porque o código na rede não corresponde ao código-fonte publicado: elas podem não fazer o que os nomes dizem.",
+    "showFunctions": "Mostrar funções mesmo assim",
+    "sourceCode": "Código-fonte",
+    "files_one": "{{count}} arquivo",
+    "files_other": "{{count}} arquivos",
+    "compiledWith": "Compilado com solc {{compiler}}, {{optimizer}}, EVM {{evm}}.",
+    "optimizerOn": "otimizador ligado ({{runs}} runs)",
+    "optimizerOff": "otimizador desligado",
+    "metadataOnIpfs": "Metadados no IPFS:",
+    "retry": "Tentar de novo"
   }
 }
