@@ -1,6 +1,6 @@
 import { getAddress, keccak256, stringToBytes } from 'viem'
 import { getCode } from '@renderer/explorer/lib/chain'
-import { AppContract, apps } from '@renderer/data/apps'
+import { AppContract, apps, hasLocalSources, loadSources } from '@renderer/data/apps'
 import {
   compile,
   CompiledContract,
@@ -276,12 +276,18 @@ export async function readContract(address: string, gatewayUrl: string): Promise
 
   const app = findApp(checksum)
   if (app) {
+    const { contract } = app
     return {
       address: checksum,
       empty: false,
       app,
-      name: app.contract.name,
-      abi: app.contract.abi
+      name: contract.name,
+      abi: contract.abi,
+      // sources kept in the deployment folder ship with the app
+      sources: hasLocalSources(contract) ? await loadSources(contract) : undefined,
+      file: contract.sourceFile,
+      compiler: contract.compiler,
+      settings: contract.settings
     }
   }
 

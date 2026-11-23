@@ -6,8 +6,6 @@ import { isAddress } from 'viem'
 import {
   MdCheckCircle,
   MdErrorOutline,
-  MdExpandLess,
-  MdExpandMore,
   MdOpenInNew,
   MdVerified,
   MdWarningAmber
@@ -20,6 +18,7 @@ import { COMPILER_VERSION } from '@renderer/lib/solidity'
 import { MethodAbiProps } from '@renderer/types/contract'
 import { AppContract } from '@renderer/data/apps'
 import { MethodGroup } from '../AppDetailsPage/components/Contracts/ContractItem'
+import { SourceFiles } from '@renderer/components/SourceFiles/SourceFiles'
 
 export function ContractPage(): JSX.Element {
   const { t } = useTranslation()
@@ -125,6 +124,19 @@ function Trust({
           <Link to={`/apps/${info.app.slug}`} className="text-accent font-semibold hover:underline">
             {t('contract.openApp', { name: info.app.name })}
           </Link>
+          {!info.sources && info.app.contract.sourceUrl && (
+            <>
+              {' · '}
+              <a
+                href={info.app.contract.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-accent font-semibold hover:underline"
+              >
+                {t('contract.sourceOnGithub')}
+              </a>
+            </>
+          )}
         </p>
       </div>
     )
@@ -226,50 +238,23 @@ function Functions({ info }: { info: ContractInfo }): JSX.Element {
 
 function Sources({ info }: { info: ContractInfo }): JSX.Element {
   const { t } = useTranslation()
-  const files = Object.entries(info.sources ?? {})
-  const [open, setOpen] = useState<string | undefined>(info.file)
-
+  const files = info.sources ?? {}
   return (
-    <Card title={t('contract.sourceCode')} action={t('contract.files', { count: files.length })}>
-      <div className="flex flex-col gap-3 py-3">
-        {info.compiler && info.settings && (
-          <p className="text-xs text-muted">
-            {t('contract.compiledWith', {
-              compiler: info.compiler,
-              optimizer: info.settings.optimizer
-                ? t('contract.optimizerOn', { runs: info.settings.runs })
-                : t('contract.optimizerOff'),
-              evm: info.settings.evmVersion ?? '-'
-            })}
-          </p>
-        )}
-        {info.metadataCid && (
-          <p className="text-xs text-muted break-all">
-            {t('contract.metadataOnIpfs')} <span className="font-mono">{info.metadataCid}</span>
-          </p>
-        )}
-        <div className="flex flex-col divide-y divide-border rounded-xl border border-border">
-          {files.map(([path, content]) => (
-            <div key={path} className="flex flex-col">
-              <button
-                onClick={() => setOpen(open === path ? undefined : path)}
-                className="flex items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:cursor-pointer"
-              >
-                <span
-                  className={`font-mono ${path === info.file ? 'text-white' : 'text-gray-300'}`}
-                >
-                  {path}
-                </span>
-                {open === path ? <MdExpandLess size={18} /> : <MdExpandMore size={18} />}
-              </button>
-              {open === path && (
-                <pre className="max-h-[520px] overflow-auto px-3 pb-3 text-xs text-gray-200 whitespace-pre">
-                  {content}
-                </pre>
-              )}
-            </div>
-          ))}
-        </div>
+    <Card
+      title={t('contract.sourceCode')}
+      action={t('contract.files', { count: Object.keys(files).length })}
+    >
+      <div className="py-3">
+        <SourceFiles
+          files={files}
+          mainFile={info.file}
+          build={
+            info.compiler && info.settings
+              ? { compiler: info.compiler, settings: info.settings }
+              : undefined
+          }
+          metadataCid={info.metadataCid}
+        />
       </div>
     </Card>
   )

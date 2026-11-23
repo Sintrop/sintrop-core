@@ -55,7 +55,10 @@
     "methods_one": "{{count}} method",
     "methods_other": "{{count}} methods",
     "read": "Read",
-    "write": "Write"
+    "write": "Write",
+    "code": "Code",
+    "loadingCode": "Loading the code...",
+    "sourceOnGithub": "View on GitHub"
   },
   "network": {
     "currentBlock": "Current block",
@@ -460,7 +463,8 @@
     "optimizerOn": "optimizer on ({{runs}} runs)",
     "optimizerOff": "optimizer off",
     "metadataOnIpfs": "Metadata on IPFS:",
-    "retry": "Try again"
+    "retry": "Try again",
+    "sourceOnGithub": "Source code on GitHub"
   },
   "settingsPage": {
     "subtitle": "Servers the app uses to read the Sintrop network and IPFS. The Sintrop ones come configured, and you can add your own.",

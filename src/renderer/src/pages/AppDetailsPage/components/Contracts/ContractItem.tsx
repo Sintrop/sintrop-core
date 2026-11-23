@@ -2,13 +2,16 @@ import { JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   MdCheck,
+  MdCode,
   MdContentCopy,
   MdExpandLess,
   MdExpandMore,
   MdOpenInNew,
   MdVerified
 } from 'react-icons/md'
-import { AppContract } from '@renderer/data/apps'
+import { useQuery } from '@tanstack/react-query'
+import { AppContract, hasLocalSources, loadSources } from '@renderer/data/apps'
+import { SourceFiles } from '@renderer/components/SourceFiles/SourceFiles'
 import { MethodAbiProps } from '@renderer/types/contract'
 import { Link } from 'react-router-dom'
 import { MethodItem } from './MethodItem/MethodItem'
@@ -19,8 +22,17 @@ interface Props {
 
 export function ContractItem({ contract }: Props): JSX.Element {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
+  const [panel, setPanel] = useState<'methods' | 'code'>()
   const [copied, setCopied] = useState(false)
+  const localSources = hasLocalSources(contract)
+  const sources = useQuery({
+    queryKey: ['appSources', contract.deployment, contract.sourceFile],
+    queryFn: () => loadSources(contract),
+    enabled: panel === 'code',
+    staleTime: Infinity
+  })
+  const toggle = (value: 'methods' | 'code'): void =>
+    setPanel((current) => (current === value ? undefined : value))
 
   const methods = (contract.abi as MethodAbiProps[]).filter(
     (item) => item.type === 'function' && item.name
@@ -75,22 +87,52 @@ export function ContractItem({ contract }: Props): JSX.Element {
               href={contract.sourceUrl}
               target="_blank"
               rel="noreferrer"
-              className="text-sm text-accent font-semibold hover:underline"
+              title={t('appDetails.sourceOnGithub')}
+              className="flex items-center gap-1 text-sm text-accent font-semibold hover:underline"
             >
-              {t('appDetails.sourceCode')}
+              {localSources ? 'GitHub' : t('appDetails.sourceCode')}
+              <MdOpenInNew size={14} />
             </a>
           )}
+          {localSources && (
+            <button
+              onClick={() => toggle('code')}
+              className="flex items-center gap-1.5 h-9 px-3 rounded-xl bg-card-2 border border-border text-sm text-white font-semibold hover:cursor-pointer"
+            >
+              <MdCode size={18} />
+              {t('appDetails.code')}
+              {panel === 'code' ? <MdExpandLess size={18} /> : <MdExpandMore size={18} />}
+            </button>
+          )}
           <button
-            onClick={() => setOpen((value) => !value)}
+            onClick={() => toggle('methods')}
             className="flex items-center gap-1 h-9 px-3 rounded-xl bg-card-2 border border-border text-sm text-white font-semibold hover:cursor-pointer"
           >
             {t('appDetails.methods', { count: methods.length })}
-            {open ? <MdExpandLess size={18} /> : <MdExpandMore size={18} />}
+            {panel === 'methods' ? <MdExpandLess size={18} /> : <MdExpandMore size={18} />}
           </button>
         </div>
       </div>
 
-      {open && (
+      {panel === 'code' && (
+        <div className="p-4 border-t border-border">
+          {sources.isLoading ? (
+            <p className="text-sm text-muted">{t('appDetails.loadingCode')}</p>
+          ) : (
+            <SourceFiles
+              files={sources.data ?? {}}
+              mainFile={contract.sourceFile}
+              build={
+                contract.compiler && contract.settings
+                  ? { compiler: contract.compiler, settings: contract.settings }
+                  : undefined
+              }
+            />
+          )}
+        </div>
+      )}
+
+      {panel === 'methods' && (
         <div className="grid grid-cols-2 gap-6 p-4 border-t border-border">
           <MethodGroup title={t('appDetails.read')} methods={readMethods} contract={contract} />
           <MethodGroup title={t('appDetails.write')} methods={writeMethods} contract={contract} />

@@ -3,7 +3,12 @@ import { ContractListProps } from '@renderer/types/contract'
 
 const REPOSITORY_URL = 'https://github.com/Sintrop/sintrop-core/blob/main/deployments/mainnet'
 
-interface SingleDeployment {
+interface BuildInfo {
+  compiler?: string
+  settings?: { optimizer: boolean; runs: number; evmVersion?: string }
+}
+
+interface SingleDeployment extends BuildInfo {
   name: string
   version: string
   address: string
@@ -12,7 +17,7 @@ interface SingleDeployment {
   abi: ContractListProps['abi']
 }
 
-interface MultiDeployment {
+interface MultiDeployment extends BuildInfo {
   name: string
   version: string
   deployedAt: string | null
@@ -34,10 +39,71 @@ const deployments: Record<string, Deployment> = Object.fromEntries(
   })
 )
 
+/**
+ * Source files kept with each deployment (deployments/mainnet/<Contract>/<version>/), loaded only
+ * when someone opens them: <Contract>/<version> => path inside the folder => loader.
+ */
+const sourceLoaders: Record<string, Record<string, () => Promise<string>>> = {}
+for (const [path, load] of Object.entries(
+  import.meta.glob<string>('../../../../deployments/mainnet/*/*/**/*.sol', {
+    query: '?raw',
+    import: 'default'
+  })
+)) {
+  const [contractName, version, ...file] = path.split('/deployments/mainnet/')[1].split('/')
+  const reference = `${contractName}/${version}`
+  sourceLoaders[reference] = { ...sourceLoaders[reference], [file.join('/')]: load }
+}
+
 export interface AppContract extends ContractListProps {
   version: string
   deployedAt: string | null
   sourceUrl: string | null
+  /** <Contract>/<version> of its deployment folder */
+  deployment?: string
+  /** source file of the contract, when the deployment folder keeps its sources */
+  sourceFile?: string
+  compiler?: string
+  settings?: BuildInfo['settings']
+}
+
+/** Whether the sources of `contract` ship with the app, so they can be read without leaving it. */
+export function hasLocalSources(contract: AppContract): boolean {
+  return !!contract.deployment && !!contract.sourceFile && !!sourceLoaders[contract.deployment]
+}
+
+const IMPORT = /import\s+(?:[^'"]*?\sfrom\s+)?["']([^"']+)["']/g
+
+/** Path of an import written in `from`, inside the deployment folder. */
+function resolveImport(from: string, target: string): string {
+  if (!target.startsWith('.')) return target
+  const parts = from.split('/').slice(0, -1)
+  for (const part of target.split('/')) {
+    if (part === '..') parts.pop()
+    else if (part !== '.') parts.push(part)
+  }
+  return parts.join('/')
+}
+
+/**
+ * Source files of `contract`: its own file first, then only the files it imports, directly or
+ * through other files (a deployment folder can hold the sources of many contracts).
+ */
+export async function loadSources(contract: AppContract): Promise<Record<string, string>> {
+  const loaders = (contract.deployment && sourceLoaders[contract.deployment]) || {}
+  const files: Record<string, string> = {}
+  const queue = contract.sourceFile ? [contract.sourceFile] : Object.keys(loaders)
+  while (queue.length > 0) {
+    const path = queue.shift()!
+    if (files[path] !== undefined || !loaders[path]) continue
+    files[path] = await loaders[path]()
+    for (const match of files[path].matchAll(IMPORT)) queue.push(resolveImport(path, match[1]))
+  }
+  const paths = Object.keys(files).sort(
+    (a, b) =>
+      Number(b === contract.sourceFile) - Number(a === contract.sourceFile) || a.localeCompare(b)
+  )
+  return Object.fromEntries(paths.map((path) => [path, files[path]]))
 }
 
 export interface ImpactApp {
@@ -61,21 +127,29 @@ function contractsOf(reference: string): AppContract[] {
   const deployment = deployments[reference]
   if (!deployment) return []
 
+  const local = !!deployment.source && !deployment.source.startsWith('http')
   const common = {
     version: deployment.version,
     deployedAt: deployment.deployedAt,
-    sourceUrl: sourceUrl(deployment)
+    sourceUrl: sourceUrl(deployment),
+    deployment: reference,
+    sourceFile: local ? (deployment.source ?? undefined) : undefined,
+    compiler: deployment.compiler,
+    settings: deployment.settings
   }
 
   if ('contracts' in deployment) {
     // The contract named after the deployment (the token, for the protocol) comes first.
+    // Each contract of the folder lives in contracts/<Name>.sol when its sources are kept there.
+    const loaders = sourceLoaders[reference] ?? {}
     return Object.entries(deployment.contracts)
       .sort(([a], [b]) => Number(b === deployment.name) - Number(a === deployment.name))
       .map(([name, contract]) => ({
         name,
         address: contract.address,
         abi: contract.abi,
-        ...common
+        ...common,
+        sourceFile: loaders[`contracts/${name}.sol`] ? `contracts/${name}.sol` : undefined
       }))
   }
 

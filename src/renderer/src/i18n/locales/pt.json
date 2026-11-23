@@ -55,7 +55,10 @@
     "methods_one": "{{count}} função",
     "methods_other": "{{count}} funções",
     "read": "Leitura",
-    "write": "Escrita"
+    "write": "Escrita",
+    "code": "Código",
+    "loadingCode": "Carregando o código...",
+    "sourceOnGithub": "Ver no GitHub"
   },
   "network": {
     "currentBlock": "Bloco atual",
@@ -460,7 +463,8 @@
     "optimizerOn": "otimizador ligado ({{runs}} runs)",
     "optimizerOff": "otimizador desligado",
     "metadataOnIpfs": "Metadados no IPFS:",
-    "retry": "Tentar de novo"
+    "retry": "Tentar de novo",
+    "sourceOnGithub": "Código-fonte no GitHub"
   },
   "settingsPage": {
     "subtitle": "Servidores que o app usa para ler a rede Sintrop e o IPFS. Os da Sintrop já vêm configurados, e você pode adicionar os seus.",
