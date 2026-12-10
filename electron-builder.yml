@@ -15,30 +15,57 @@ asarUnpack:
   - resources/**
 win:
   executableName: sintrop-core
+  target:
+    - nsis
 nsis:
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
   createDesktopShortcut: always
+appx:
+  applicationId: SintropCore
+  identityName: AndrRavagnani.SintropCore
+  publisher: CN=F3BF2D64-D4B8-489D-BFE1-587759AB2A26
+  publisherDisplayName: André Ravagnani
+  displayName: Sintrop Core
+  artifactName: ${name}-${version}.${ext}
 mac:
+  identity: SINTROP TECNOLOGIA E SUSTENTABILIDADE LTDA (XMZWWX7ZYD)
+  target:
+    - target: dmg
+      arch: universal
+  category: public.app-category.developer-tools
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
   extendInfo:
     - NSCameraUsageDescription: Application requests access to the device's camera.
     - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
     - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
-  notarize: false
+  notarize: true
 dmg:
   artifactName: ${name}-${version}.${ext}
 linux:
+  executableName: sintrop-core
   target:
     - AppImage
-    - snap
     - deb
-  maintainer: electronjs.org
-  category: Utility
+    - snap
+  maintainer: Andre Ravagnani <79549809+rav-andre@users.noreply.github.com>
+  vendor: Andre Ravagnani
+  synopsis: Sintrop network apps, explorer and contracts
+  category: Development
 appImage:
   artifactName: ${name}-${version}.${ext}
+deb:
+  artifactName: ${name}-${version}-${arch}.${ext}
+snap:
+  summary: Sintrop network apps, explorer and contracts
+  grade: stable
+  confinement: strict
+  artifactName: ${name}-${version}-${arch}.${ext}
+  publish: none
 npmRebuild: false
 publish:
   provider: generic

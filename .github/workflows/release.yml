@@ -1,0 +1,122 @@
+name: Release
+
+# Builds the installers on each operating system, so native modules and Linux packages are built where they run.
+# - macOS: universal dmg, signed with the Developer ID certificate and notarized by Apple.
+# - Windows: nsis installer and the appx package submitted to the Microsoft Store, which signs it.
+# - Linux: AppImage, deb and snap. The snap is uploaded to the Snap Store when the credentials are configured.
+#
+# Secrets: MAC_CERTS_P12, MAC_CERTS_PASSWORD, APPLE_API_KEY_P8, APPLE_API_KEY_ID, APPLE_API_ISSUER,
+# SNAPCRAFT_STORE_CREDENTIALS.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      snap_channel:
+        description: Snap Store channel (empty to skip the upload)
+        required: false
+        default: edge
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Environment
+        shell: bash
+        run: cp .env.example .env
+
+      - run: npx electron-vite build
+
+      - name: Build macOS
+        if: runner.os == 'macOS'
+        env:
+          CSC_LINK: ${{ secrets.MAC_CERTS_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          if [ -n "$CSC_LINK" ] && [ -n "$APPLE_API_KEY_P8" ]; then
+            export APPLE_API_KEY="$RUNNER_TEMP/apple_api_key.p8"
+            printf '%s' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY"
+            npx electron-builder --mac --publish never
+          else
+            echo "::warning::Signing secrets not configured, building an unsigned dmg"
+            unset CSC_LINK CSC_KEY_PASSWORD
+            CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --publish never \
+              -c.mac.identity=null -c.mac.notarize=false
+          fi
+
+      - name: Build Windows
+        if: runner.os == 'Windows'
+        run: npx electron-builder --win nsis appx --publish never
+
+      - name: Build Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo snap install snapcraft --classic
+          npx electron-builder --linux --publish never
+
+      - name: Upload snap to the Snap Store
+        if: runner.os == 'Linux'
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+          SNAP_CHANNEL: ${{ github.event_name == 'push' && 'stable' || inputs.snap_channel }}
+        run: |
+          if [ -n "$SNAPCRAFT_STORE_CREDENTIALS" ] && [ -n "$SNAP_CHANNEL" ]; then
+            snapcraft upload --release="$SNAP_CHANNEL" dist/*.snap
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ runner.os }}
+          path: |
+            dist/*.dmg
+            dist/*.exe
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.snap
+          if-no-files-found: ignore
+
+      # The Store package is submitted in Partner Center, it is not published with the installers.
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: microsoft-store
+          path: dist/*.appx
+          if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          pattern: installers-*
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: installers/*
