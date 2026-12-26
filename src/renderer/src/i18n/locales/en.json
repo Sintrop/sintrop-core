@@ -58,7 +58,8 @@
     "write": "Write",
     "code": "Code",
     "loadingCode": "Loading the code...",
-    "sourceOnGithub": "View on GitHub"
+    "sourceOnGithub": "View on GitHub",
+    "valueToSend": "Value to send (SIN)"
   },
   "network": {
     "currentBlock": "Current block",
@@ -521,6 +522,27 @@
       "POLICY_VIOLATION": "Request refused by the app.",
       "INVALID_ARGUMENT": "Invalid request.",
       "TRANSPORT_ERROR": "Could not talk to the hardware wallet. Reconnect it and try again."
+    }
+  },
+  "gasDistributor": {
+    "held": "SIN available",
+    "claimsLeft": "Claims left in this period",
+    "served": "Wallets served",
+    "unavailable": "The contract could not be read right now.",
+    "claimTitle": "First gas",
+    "claimText": "New wallets, with no SIN and no transactions, receive {{amount}} SIN once, without paying any fee.",
+    "claim": "Claim {{amount}} SIN",
+    "donateTitle": "Donate SIN",
+    "donateText": "Donations are final and can only be used for claims by new wallets. The contract has no owner.",
+    "amount": "Amount in SIN",
+    "donate": "Donate",
+    "refused": {
+      "notAWallet": "This address is a contract, and only wallets can claim.",
+      "alreadyClaimed": "This wallet has already received its first gas.",
+      "hasBalance": "This wallet already has SIN to pay its own fees.",
+      "notNew": "This wallet has already sent transactions. A claim without fees is only possible as the first transaction.",
+      "windowLimitReached": "The claim limit for this period has been reached. Try again later.",
+      "distributorEmpty": "The distributor has no SIN right now."
     }
   }
 }

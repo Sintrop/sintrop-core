@@ -4,6 +4,8 @@ import { useParams } from 'react-router-dom'
 import { MdCode, MdOpenInNew, MdSearch } from 'react-icons/md'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { getApp } from '@renderer/data/apps'
+import { gasDistributor } from '@renderer/services/gasDistributor'
+import { GasDistributorPanel } from './components/GasDistributorPanel'
 import { ContractItem } from './components/Contracts/ContractItem'
 
 export function AppDetailsPage(): JSX.Element {
@@ -49,6 +51,10 @@ export function AppDetailsPage(): JSX.Element {
           </div>
         </div>
       </section>
+
+      {gasDistributor && app.contracts.some((c) => c.address === gasDistributor?.address) && (
+        <GasDistributorPanel />
+      )}
 
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">

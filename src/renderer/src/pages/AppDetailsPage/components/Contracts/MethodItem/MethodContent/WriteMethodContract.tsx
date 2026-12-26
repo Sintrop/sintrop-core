@@ -8,9 +8,10 @@ interface Props {
   method: MethodAbiProps
   contract: ContractListProps
   args: string[]
+  value?: bigint
 }
 
-export function WriteMethodContract({ contract, method, args }: Props): JSX.Element {
+export function WriteMethodContract({ contract, method, args, value }: Props): JSX.Element {
   const { writeContract, data: hash, isError, isPending, error } = useWriteContract()
   const {
     isLoading,
@@ -28,7 +29,8 @@ export function WriteMethodContract({ contract, method, args }: Props): JSX.Elem
       address: contract.address,
       abi: contract?.abi,
       functionName: method.name,
-      args
+      args,
+      value
     })
   }, [])
 

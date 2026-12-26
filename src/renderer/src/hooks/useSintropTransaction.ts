@@ -11,6 +11,9 @@ interface TxRequest {
   to?: Hex
   data?: Hex
   value?: bigint
+  gas?: bigint
+  /** only for the gas-free claim of the SinGasDistributor; otherwise the wallet sets it */
+  gasPrice?: bigint
 }
 
 /** Sends any transaction through the connected wallet, already on Sintrop, in one wallet prompt. */
@@ -37,6 +40,8 @@ function useSintropTransaction(): {
         if (tx.to) params.to = tx.to
         if (tx.data) params.data = tx.data
         if (tx.value !== undefined) params.value = toHex(tx.value)
+        if (tx.gas !== undefined) params.gas = toHex(tx.gas)
+        if (tx.gasPrice !== undefined) params.gasPrice = toHex(tx.gasPrice)
         setHash((await sendTransactionOnSintrop(provider, params)) as Hex)
       } catch (e) {
         setError(
@@ -57,6 +62,8 @@ interface WriteContractParams {
   functionName: string
   args?: readonly unknown[]
   value?: bigint
+  gas?: bigint
+  gasPrice?: bigint
 }
 
 /** Drop-in for wagmi's useWriteContract that switches network and sends in a single prompt. */
@@ -74,10 +81,12 @@ export function useWriteContract(): {
     abi,
     functionName,
     args = [],
-    value
+    value,
+    gas,
+    gasPrice
   }: WriteContractParams): void {
     const data = encodeFunctionData({ abi: abi as Abi, functionName, args: args as unknown[] })
-    send({ to: address as Hex, data, value })
+    send({ to: address as Hex, data, value, gas, gasPrice })
   }
 
   return { writeContract, data: hash, isPending, isError: !!error, error }

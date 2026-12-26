@@ -58,7 +58,8 @@
     "write": "Escrita",
     "code": "Código",
     "loadingCode": "Carregando o código...",
-    "sourceOnGithub": "Ver no GitHub"
+    "sourceOnGithub": "Ver no GitHub",
+    "valueToSend": "Valor a enviar (SIN)"
   },
   "network": {
     "currentBlock": "Bloco atual",
@@ -521,6 +522,27 @@
       "POLICY_VIOLATION": "Pedido recusado pelo app.",
       "INVALID_ARGUMENT": "Pedido inválido.",
       "TRANSPORT_ERROR": "Não foi possível falar com a carteira física. Reconecte e tente de novo."
+    }
+  },
+  "gasDistributor": {
+    "held": "SIN disponível",
+    "claimsLeft": "Pedidos restantes no período",
+    "served": "Carteiras atendidas",
+    "unavailable": "Não foi possível ler o contrato agora.",
+    "claimTitle": "Primeiro gás",
+    "claimText": "Carteiras novas, sem SIN e sem nenhuma transação, recebem {{amount}} SIN uma única vez, sem pagar taxa.",
+    "claim": "Pedir {{amount}} SIN",
+    "donateTitle": "Doar SIN",
+    "donateText": "As doações são definitivas e só podem ser usadas nos pedidos de carteiras novas. O contrato não tem dono.",
+    "amount": "Quantia em SIN",
+    "donate": "Doar",
+    "refused": {
+      "notAWallet": "Este endereço é um contrato, e só carteiras podem pedir.",
+      "alreadyClaimed": "Esta carteira já recebeu o primeiro gás.",
+      "hasBalance": "Esta carteira já tem SIN para pagar as próprias taxas.",
+      "notNew": "Esta carteira já enviou transações. O pedido sem taxa vale só como primeira transação.",
+      "windowLimitReached": "O limite de pedidos do período foi atingido. Tente novamente mais tarde.",
+      "distributorEmpty": "O distribuidor está sem SIN no momento."
     }
   }
 }

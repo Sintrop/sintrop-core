@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ReadMethodContract } from './ReadMethodContract'
 import { HasArgsToCall } from './HasArgsToCall'
 import { WriteMethodContract } from './WriteMethodContract'
+import { parseAmount } from '@renderer/sinswap/hooks'
 
 interface Props {
   method: MethodAbiProps
@@ -18,6 +19,9 @@ export function MethodContent({ method, contract }: Props): JSX.Element {
   const [showReadContract, setShowReadContract] = useState(false)
   const [showWriteContract, setShowWriteContract] = useState(false)
   const [inputArgs, setInputArgs] = useState<string[]>([])
+  const [value, setValue] = useState('')
+  const payable = method.stateMutability === 'payable'
+  const amount = payable ? parseAmount(value, 18) : undefined
 
   useEffect(() => {
     setDataMethod()
@@ -95,12 +99,29 @@ export function MethodContent({ method, contract }: Props): JSX.Element {
       )}
       {hasArgsToCall && <HasArgsToCall args={argsToCall} setInputArgsToCall={setInputArgs} />}
 
+      {payable && (
+        <label className="flex flex-col gap-1 text-white text-sm">
+          {t('appDetails.valueToSend')}
+          <input
+            value={value}
+            onChange={(e) => {
+              setShowWriteContract(false)
+              setValue(e.target.value)
+            }}
+            placeholder="0"
+            inputMode="decimal"
+            className="w-full rounded-lg px-3 bg-card-3 text-white h-10"
+          />
+        </label>
+      )}
+
       {showWriteContract && (
-        <WriteMethodContract args={inputArgs} contract={contract} method={method} />
+        <WriteMethodContract args={inputArgs} contract={contract} method={method} value={amount} />
       )}
 
       <button
-        className="w-fit px-4 h-8 rounded-lg bg-green-primary hover:bg-green-hover text-white text-sm font-semibold mt-3 hover:cursor-pointer"
+        className="w-fit px-4 h-8 rounded-lg bg-green-primary hover:bg-green-hover text-white text-sm font-semibold mt-3 hover:cursor-pointer disabled:opacity-40 disabled:cursor-default"
+        disabled={value.trim() !== '' && !amount}
         onClick={handleWriteContract}
       >
         {t('write')}
