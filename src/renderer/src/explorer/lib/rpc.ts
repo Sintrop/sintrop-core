@@ -2,11 +2,13 @@ import { withRpcFallback } from '@renderer/services/rpcUrl'
 
 export class RpcError extends Error {
   code?: number
+  data?: string
 
-  constructor(message: string, code?: number) {
+  constructor(message: string, code?: number, data?: string) {
     super(message)
     this.name = 'RpcError'
     this.code = code
+    this.data = data
   }
 }
 
@@ -41,9 +43,9 @@ function post(body: unknown): Promise<unknown> {
 export async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
   const body = (await post({ jsonrpc: '2.0', id: nextId++, method, params })) as {
     result?: T
-    error?: { message?: string; code?: number }
+    error?: { message?: string; code?: number; data?: string }
   }
-  if (body.error) throw new RpcError(body.error.message ?? 'rpc', body.error.code)
+  if (body.error) throw new RpcError(body.error.message ?? 'rpc', body.error.code, body.error.data)
   return body.result as T
 }
 

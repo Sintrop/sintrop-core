@@ -1,6 +1,6 @@
-import { rpc, rpcBatch } from './rpc'
+import { rpc, rpcBatch, RpcError } from './rpc'
 import { numberToHex } from './format'
-import { Block, CallTrace, Log, Receipt, Transaction } from './types'
+import { Block, Log, Receipt, Transaction } from './types'
 
 export type BlockId = number | bigint | string
 
@@ -30,13 +30,34 @@ export const getBalance = (address: string): Promise<string> =>
 export const getTransactionCount = (address: string): Promise<string> =>
   rpc('eth_getTransactionCount', [address, 'latest'])
 export const getCode = (address: string): Promise<string> => rpc('eth_getCode', [address, 'latest'])
-export const traceTransaction = (hash: string): Promise<CallTrace> =>
-  rpc('debug_traceTransaction', [hash, { tracer: 'callTracer' }])
 export const getGasPrice = (): Promise<string> => rpc('eth_gasPrice')
 export const getTxPoolStatus = (): Promise<{ pending: string; queued: string }> =>
   rpc('txpool_status')
 export const ethCall = (to: string, data: string): Promise<string> =>
   rpc('eth_call', [{ to, data }, 'latest'])
+
+/**
+ * Output of the revert of a failed transaction, or null when it can no longer be known. The call is
+ * repeated on the state of the previous block, which nodes keep only for about 128 blocks.
+ */
+export async function getRevertOutput(tx: Transaction): Promise<string | null> {
+  if (!tx.blockNumber) return null
+  const call = {
+    from: tx.from,
+    ...(tx.to && { to: tx.to }),
+    gas: tx.gas,
+    value: tx.value,
+    data: tx.input
+  }
+  try {
+    await rpc('eth_call', [call, numberToHex(BigInt(tx.blockNumber) - 1n)])
+    return null
+  } catch (error) {
+    // code 3: the call reverted; any other error says nothing about the transaction
+    if (error instanceof RpcError && error.code === 3) return error.data ?? '0x'
+    return null
+  }
+}
 
 export interface NodeInfo {
   client: string | null

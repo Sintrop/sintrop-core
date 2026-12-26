@@ -43,15 +43,3 @@ export interface Receipt {
   contractAddress: string | null
   logs: Log[]
 }
-
-export interface CallTrace {
-  type: string
-  from: string
-  to?: string
-  value?: string
-  input: string
-  output?: string
-  error?: string
-  revertReason?: string
-  calls?: CallTrace[]
-}

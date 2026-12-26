@@ -1,15 +1,10 @@
-import { JSX, useState } from 'react'
+import { JSX } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { useLatestBlock } from '@renderer/explorer/hooks'
-import {
-  getBlock,
-  getReceipt,
-  getTransaction,
-  traceTransaction
-} from '@renderer/explorer/lib/chain'
+import { getBlock, getReceipt, getRevertOutput, getTransaction } from '@renderer/explorer/lib/chain'
 import {
   decodeCall,
   decodeCustomError,
@@ -19,7 +14,7 @@ import {
   extractTransfers
 } from '@renderer/explorer/lib/decode'
 import { hexToBigInt, hexToNumber } from '@renderer/explorer/lib/format'
-import { CallTrace, Log } from '@renderer/explorer/lib/types'
+import { Log, Transaction } from '@renderer/explorer/lib/types'
 import { Card, DataItem, Empty, Loading, RpcErrorMessage } from '@renderer/explorer/components/ui'
 import {
   AddressLink,
@@ -48,23 +43,17 @@ function StatusTag({ status }: { status: 'success' | 'failed' | 'pending' }): JS
   )
 }
 
-function useTrace(hash: string): ReturnType<typeof useQuery<CallTrace>> {
-  return useQuery({
-    queryKey: ['explorer', 'trace', hash],
-    queryFn: () => traceTransaction(hash),
-    staleTime: Infinity,
-    retry: false
-  })
-}
-
-function RevertReason({ hash }: { hash: string }): JSX.Element {
+function RevertReason({ tx }: { tx: Transaction }): JSX.Element {
   const { t } = useTranslation()
-  const { data, isLoading, isError } = useTrace(hash)
+  const { data, isLoading } = useQuery({
+    queryKey: ['explorer', 'revert', tx.hash],
+    queryFn: () => getRevertOutput(tx),
+    staleTime: Infinity
+  })
   if (isLoading) return <span className="text-muted">…</span>
-  if (isError || !data) return <span className="text-muted">{t('explorer.traceUnavailable')}</span>
-  if (data.revertReason) return <span className="text-red-300">{data.revertReason}</span>
+  if (!data) return <span className="text-muted">{t('explorer.reasonUnavailable')}</span>
 
-  const decoded = decodeRevert(data.output)
+  const decoded = decodeRevert(data)
   if (decoded.kind === 'error') return <span className="text-red-300">{decoded.message}</span>
   if (decoded.kind === 'panic')
     return <span className="text-red-300">{t('explorer.panic', { message: decoded.message })}</span>
@@ -151,70 +140,10 @@ function EventLogs({ logs }: { logs: Log[] }): JSX.Element {
   )
 }
 
-function flatten(
-  call: CallTrace,
-  depth = 0,
-  out: { call: CallTrace; depth: number }[] = []
-): { call: CallTrace; depth: number }[] {
-  for (const child of call.calls ?? []) {
-    out.push({ call: child, depth })
-    flatten(child, depth + 1, out)
-  }
-  return out
-}
-
-function InternalCalls({ hash }: { hash: string }): JSX.Element {
-  const { t } = useTranslation()
-  const { data, isLoading, isError } = useTrace(hash)
-  if (isLoading) return <Loading rows={4} />
-  if (isError || !data) return <Empty>{t('explorer.traceUnavailable')}</Empty>
-  const calls = flatten(data)
-  if (calls.length === 0) return <Empty>{t('explorer.noInternalCalls')}</Empty>
-
-  return (
-    <ol className="flex flex-col divide-y divide-border">
-      {calls.map(({ call, depth }, i) => {
-        const decoded = decodeCall(call.to, call.input)
-        const value = hexToBigInt(call.value)
-        return (
-          <li
-            key={i}
-            className="flex flex-col gap-1.5 py-3 text-sm"
-            style={{ paddingLeft: `${Math.min(depth, 6) * 1.25}rem` }}
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-card-2 px-1.5 py-0.5 font-mono text-[11px] text-muted">
-                {call.type}
-              </span>
-              {decoded ? (
-                <MethodBadge name={decoded.name} />
-              ) : (
-                call.input?.length >= 10 && <MethodBadge name={call.input.slice(0, 10)} />
-              )}
-              {call.error && <span className="text-xs text-red-300">{call.error}</span>}
-            </div>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <AddressLink address={call.from} short />
-              <Arrow />
-              {call.to ? (
-                <AddressLink address={call.to} short />
-              ) : (
-                <span className="text-muted">—</span>
-              )}
-              {value > 0n && <Amount value={value} />}
-            </div>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
 export function TxPage(): JSX.Element {
   const { t, i18n } = useTranslation()
   const { hash = '' } = useParams()
   const latest = useLatestBlock()
-  const [showCalls, setShowCalls] = useState(false)
   const number = (value: number | bigint): string =>
     new Intl.NumberFormat(i18n.language).format(value)
 
@@ -288,7 +217,7 @@ export function TxPage(): JSX.Element {
         </DataItem>
         {status === 'failed' && (
           <DataItem label={t('explorer.revertReason')}>
-            <RevertReason hash={hash} />
+            <RevertReason tx={tx} />
           </DataItem>
         )}
         {blockNumber !== null && (
@@ -367,23 +296,6 @@ export function TxPage(): JSX.Element {
       {receipt && (
         <Card title={t('explorer.events')} action={receipt.logs.length}>
           <EventLogs logs={receipt.logs} />
-        </Card>
-      )}
-
-      {isMined && (
-        <Card title={t('explorer.internalCalls')}>
-          {showCalls ? (
-            <InternalCalls hash={hash} />
-          ) : (
-            <div className="py-3">
-              <button
-                onClick={() => setShowCalls(true)}
-                className="px-4 h-9 rounded-xl bg-card-2 border border-border text-white text-sm font-semibold hover:cursor-pointer"
-              >
-                {t('explorer.loadInternalCalls')}
-              </button>
-            </div>
-          )}
         </Card>
       )}
     </ScreenPage>
