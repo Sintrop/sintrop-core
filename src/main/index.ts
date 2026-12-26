@@ -1,5 +1,9 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog, session } from 'electron'
+import {
+  pickOneKeyBluetoothDevice,
+  setupHardwareWalletPermissions
+} from '@sintrop/hardware-wallet/electron'
 import { compileSolidity, CompileRequest, DeploymentFiles, writeDeployment } from './compiler'
 import { ipfsAdd, IpfsAddRequest, ipfsVersion } from './ipfs'
 import { join } from 'path'
@@ -32,6 +36,24 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
+  // Chromium's Bluetooth scan has no picker in Electron: take the OneKey it finds, or keep scanning.
+  let bluetoothScan: ReturnType<typeof setTimeout> | undefined
+  mainWindow.webContents.on('select-bluetooth-device', (event, devices, callback) => {
+    event.preventDefault()
+    const deviceId = pickOneKeyBluetoothDevice(devices)
+    if (deviceId) {
+      clearTimeout(bluetoothScan)
+      bluetoothScan = undefined
+      callback(deviceId)
+    } else if (!bluetoothScan) {
+      // give up after 30 s, so the request does not hang when no OneKey is near
+      bluetoothScan = setTimeout(() => {
+        bluetoothScan = undefined
+        callback('')
+      }, 30_000)
+    }
+  })
+
   // HMR for renderer base on electron-vite cli.
   // Load the remote URL for development or the local html file for production.
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
@@ -54,6 +76,11 @@ app.whenReady().then(() => {
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
+
+  const appOrigins = ['file://']
+  if (is.dev && process.env['ELECTRON_RENDERER_URL'])
+    appOrigins.push(new URL(process.env['ELECTRON_RENDERER_URL']).origin)
+  setupHardwareWalletPermissions(session.defaultSession, { appOrigins })
 
   ipcMain.handle('solidity:compile', (_, request: CompileRequest) => compileSolidity(request))
   ipcMain.handle('ipfs:add', (_, request: IpfsAddRequest) => ipfsAdd(request))

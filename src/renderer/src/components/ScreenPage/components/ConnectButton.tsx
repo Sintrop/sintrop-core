@@ -1,13 +1,13 @@
 import { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAccount, useConnect, useDisconnect } from 'wagmi'
+import { useAccount, useDisconnect } from 'wagmi'
 import { Jazzicon } from '@ukstv/jazzicon-react'
 import { MdLogout } from 'react-icons/md'
+import { openWalletChooser } from '@renderer/wallet/chooserStore'
 
 export function ConnectButton(): JSX.Element {
   const { t } = useTranslation()
   const { address, status, isConnecting, isReconnecting } = useAccount()
-  const { connect, connectors } = useConnect()
   const { disconnect } = useDisconnect()
 
   if (status === 'connected' && address) {
@@ -31,7 +31,7 @@ export function ConnectButton(): JSX.Element {
   return (
     <button
       className="px-4 h-10 whitespace-nowrap rounded-xl bg-green-primary hover:bg-green-hover text-white text-sm font-semibold hover:cursor-pointer disabled:opacity-50 disabled:cursor-default"
-      onClick={() => connect({ connector: connectors[0] })}
+      onClick={() => openWalletChooser()}
       disabled={isConnecting || isReconnecting}
     >
       {isConnecting || isReconnecting ? t('header.connecting') : t('header.connectWallet')}

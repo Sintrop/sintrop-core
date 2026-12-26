@@ -1,7 +1,7 @@
 import { ChangeEvent, JSX, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Abi, AbiParameter, encodeDeployData, getAddress, Hex } from 'viem'
-import { useAccount, useConnect, useWaitForTransactionReceipt } from 'wagmi'
+import { useAccount, useWaitForTransactionReceipt } from 'wagmi'
 import { useNavigate } from 'react-router-dom'
 import {
   MdCheckCircle,
@@ -36,6 +36,7 @@ import {
   parseArgument,
   verifyBytecode
 } from '@renderer/lib/solidity'
+import { openWalletChooser } from '@renderer/wallet/chooserStore'
 
 const input =
   'w-full h-10 px-3 rounded-xl bg-card-2 border border-border text-white outline-none placeholder:text-muted focus:border-accent/50'
@@ -128,7 +129,6 @@ function ConstructorForm({
 export function DeployPage(): JSX.Element {
   const { t, i18n } = useTranslation()
   const { isConnected } = useAccount()
-  const { connect, connectors } = useConnect()
   const navigate = useNavigate()
   const { ipfsApiUrl } = useContext(SettingsContext)
   const [sources, setSources] = useState<Record<string, string>>({})
@@ -452,7 +452,7 @@ export function DeployPage(): JSX.Element {
                   {ipfs.state === 'uploading' ? t('deploy.uploadingSources') : t('deploy.publish')}
                 </button>
               ) : (
-                <button className={primary} onClick={() => connect({ connector: connectors[0] })}>
+                <button className={primary} onClick={() => openWalletChooser()}>
                   {t('header.connectWallet')}
                 </button>
               )}

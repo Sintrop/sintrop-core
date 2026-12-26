@@ -2,13 +2,7 @@ import { FormEvent, JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Abi, formatUnits, isAddress, parseUnits } from 'viem'
-import {
-  useAccount,
-  useBalance,
-  useConnect,
-  useReadContract,
-  useWaitForTransactionReceipt
-} from 'wagmi'
+import { useAccount, useBalance, useReadContract, useWaitForTransactionReceipt } from 'wagmi'
 import { FaEyeSlash, FaRegEye } from 'react-icons/fa'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
@@ -18,6 +12,7 @@ import { Card, Empty, Loading, RpcErrorMessage } from '@renderer/explorer/compon
 import { ReceiveCard } from './ReceiveCard'
 import { TransferTable } from '@renderer/explorer/components/tables'
 import ImageSIN from '@renderer/assets/images/icon-chain.png'
+import { openWalletChooser } from '@renderer/wallet/chooserStore'
 
 type Token = 'SIN' | 'RC'
 
@@ -128,7 +123,6 @@ function SendForm({ sin, rc }: { sin: bigint; rc: bigint }): JSX.Element {
 export function MyTokensPage(): JSX.Element {
   const { t, i18n } = useTranslation()
   const { address, isConnected } = useAccount()
-  const { connect, connectors } = useConnect()
   const [visible, setVisible] = useState(true)
   const { data: sin } = useBalance({ address })
   const { data: rc } = useReadContract({
@@ -157,7 +151,7 @@ export function MyTokensPage(): JSX.Element {
           <p className="text-gray-200">{t('myTokens.connectToSee')}</p>
           <button
             className="h-10 px-5 rounded-xl bg-green-primary hover:bg-green-hover text-white font-semibold hover:cursor-pointer"
-            onClick={() => connect({ connector: connectors[0] })}
+            onClick={() => openWalletChooser()}
           >
             {t('header.connectWallet')}
           </button>

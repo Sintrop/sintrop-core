@@ -43,6 +43,7 @@ mac:
     - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
     - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
+    - NSBluetoothAlwaysUsageDescription: Sintrop Core uses Bluetooth to connect to a OneKey hardware wallet.
   notarize: true
 dmg:
   artifactName: ${name}-${version}.${ext}
@@ -64,6 +65,10 @@ snap:
   summary: Sintrop network apps, explorer and contracts
   grade: stable
   confinement: strict
+  plugs:
+    - default
+    - raw-usb
+    - bluez
   artifactName: ${name}-${version}-${arch}.${ext}
   publish: none
 npmRebuild: false

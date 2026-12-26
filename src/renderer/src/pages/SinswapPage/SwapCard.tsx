@@ -1,7 +1,7 @@
 import { JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { useAccount, useConnect } from 'wagmi'
+import { useAccount } from 'wagmi'
 import { MdSwapVert, MdWarningAmber } from 'react-icons/md'
 import { useLatestBlock } from '@renderer/explorer/hooks'
 import {
@@ -21,6 +21,7 @@ import {
 } from '@renderer/sinswap/sinswap'
 import { input, primary, TokenSelect } from './shared'
 import { parseAmount, toInput, useFormat, useTx } from '@renderer/sinswap/hooks'
+import { openWalletChooser } from '@renderer/wallet/chooserStore'
 
 const SLIPPAGES = [0.001, 0.005, 0.01]
 
@@ -34,7 +35,6 @@ export function SwapCard({
   const { t, i18n } = useTranslation()
   const format = useFormat()
   const { address, isConnected } = useAccount()
-  const { connect, connectors } = useConnect()
   const block = useLatestBlock()
   const [tokenIn, setTokenIn] = useState(tokens[0])
   const [tokenOut, setTokenOut] = useState(tokens[1] ?? tokens[0])
@@ -214,7 +214,7 @@ export function SwapCard({
       {samePair && <p className="text-sm text-muted">{t('sinswap.sameToken')}</p>}
 
       {!isConnected ? (
-        <button className={primary} onClick={() => connect({ connector: connectors[0] })}>
+        <button className={primary} onClick={() => openWalletChooser()}>
           {t('header.connectWallet')}
         </button>
       ) : needsApproval ? (

@@ -490,5 +490,37 @@
     "add": "Adicionar",
     "invalidUrl": "Use um endereço que comece com http:// ou https://.",
     "duplicateUrl": "Esta URL já está na lista."
+  },
+  "wallet": {
+    "choose": {
+      "title": "Conectar carteira",
+      "metamaskHint": "Conecte o MetaMask do celular pelo QR code.",
+      "onekeyUsb": "OneKey por USB",
+      "onekeyUsbHint": "Classic, Classic 1S, Mini, Pro e Touch, pelo cabo.",
+      "onekeyBluetooth": "OneKey por Bluetooth",
+      "onekeyBluetoothHint": "Classic 1S, Pro e Touch. Ligue o Bluetooth do aparelho e do computador."
+    },
+    "accounts": {
+      "title": "Escolha a conta",
+      "text": "Estas são as primeiras contas da sua carteira física. Escolha a que vai usar no app.",
+      "account": "Conta {{n}}",
+      "loading": "Lendo as contas no aparelho...",
+      "more": "Mostrar mais contas",
+      "retry": "Tentar de novo",
+      "confirmOnDevice": "Confira na tela do aparelho se o endereço é {{address}} e confirme lá."
+    },
+    "errors": {
+      "DEVICE_NOT_FOUND": "Aparelho não encontrado. Conecte e desbloqueie a carteira física e tente de novo.",
+      "DEVICE_LOCKED": "Desbloqueie a carteira física com o PIN e tente de novo.",
+      "DEVICE_BUSY": "A carteira física está sendo usada por outro programa. Feche-o e tente de novo.",
+      "USER_REJECTED": "Pedido recusado no aparelho.",
+      "UNSUPPORTED": "Este firmware não aceita o pedido. Atualize o firmware da carteira física.",
+      "ADDRESS_MISMATCH": "O aparelho mostrou outro endereço para esta conta. Nada foi conectado.",
+      "SIGNATURE_MISMATCH": "A assinatura não é da conta escolhida. Nada foi enviado.",
+      "CHAIN_MISMATCH": "Só a rede Sintrop é aceita.",
+      "POLICY_VIOLATION": "Pedido recusado pelo app.",
+      "INVALID_ARGUMENT": "Pedido inválido.",
+      "TRANSPORT_ERROR": "Não foi possível falar com a carteira física. Reconecte e tente de novo."
+    }
   }
 }

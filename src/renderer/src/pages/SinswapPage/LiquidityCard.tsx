@@ -1,7 +1,7 @@
 import { JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import { useAccount, useConnect } from 'wagmi'
+import { useAccount } from 'wagmi'
 import { MdWarningAmber } from 'react-icons/md'
 import { useLatestBlock } from '@renderer/explorer/hooks'
 import {
@@ -19,6 +19,7 @@ import {
 } from '@renderer/sinswap/sinswap'
 import { input, primary, TokenSelect } from './shared'
 import { parseAmount, toInput, useFormat, useTx } from '@renderer/sinswap/hooks'
+import { openWalletChooser } from '@renderer/wallet/chooserStore'
 
 const SLIPPAGE = 0.01
 const PERCENTS = [25, 50, 75, 100]
@@ -33,7 +34,6 @@ export function LiquidityCard({
   const { t, i18n } = useTranslation()
   const format = useFormat()
   const { address, isConnected } = useAccount()
-  const { connect, connectors } = useConnect()
   const block = useLatestBlock()
   const [tokenA, setTokenA] = useState(tokens[0])
   const [tokenB, setTokenB] = useState(tokens[1] ?? tokens[0])
@@ -233,7 +233,7 @@ export function LiquidityCard({
         )}
         <p className="text-xs text-muted">{t('sinswap.liquidityHint')}</p>
         {!isConnected ? (
-          <button className={primary} onClick={() => connect({ connector: connectors[0] })}>
+          <button className={primary} onClick={() => openWalletChooser()}>
             {t('header.connectWallet')}
           </button>
         ) : approveA ? (

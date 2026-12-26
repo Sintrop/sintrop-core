@@ -2,9 +2,13 @@ import React, { useEffect, useRef } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { custom, http, WagmiProvider, createConfig } from 'wagmi'
 import { metaMask } from 'wagmi/connectors'
+import { hardwareWallet } from '@sintrop/hardware-wallet'
 import { sintrop } from '@renderer/chains/sintrop'
 import { useSettingsContext } from '@renderer/hooks/useSettingsContext'
 import { setRpcUrl, withRpcFallback } from '@renderer/services/rpcUrl'
+import { createSigner } from '@renderer/wallet/hardwareSigners'
+import { chooseHardwareSession } from '@renderer/wallet/chooserStore'
+import { WalletChooser } from '@renderer/wallet/WalletChooser'
 
 const queryClient = new QueryClient()
 
@@ -36,6 +40,13 @@ const config = createConfig({
   connectors: [
     metaMask({
       dappMetadata: { name: 'Sintrop Core', url: 'https://www.sintrop.com' }
+    }),
+    // OneKey; the account is picked in the app's wallet chooser.
+    hardwareWallet({
+      createSigner,
+      chooseSession: () => chooseHardwareSession(),
+      rpc: (method, params) =>
+        withRpcFallback((url) => readTransport(url).request({ method, params }), isUnreachable)
     })
   ],
   transports: {
@@ -63,7 +74,10 @@ export function WagmiProviderContainer({
 
   return (
     <WagmiProvider config={config}>
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        {children}
+        <WalletChooser />
+      </QueryClientProvider>
     </WagmiProvider>
   )
 }

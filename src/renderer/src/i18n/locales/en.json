@@ -490,5 +490,37 @@
     "add": "Add",
     "invalidUrl": "Use an address starting with http:// or https://.",
     "duplicateUrl": "This URL is already in the list."
+  },
+  "wallet": {
+    "choose": {
+      "title": "Connect wallet",
+      "metamaskHint": "Connect MetaMask on your phone with the QR code.",
+      "onekeyUsb": "OneKey by USB",
+      "onekeyUsbHint": "Classic, Classic 1S, Mini, Pro and Touch, by cable.",
+      "onekeyBluetooth": "OneKey by Bluetooth",
+      "onekeyBluetoothHint": "Classic 1S, Pro and Touch. Turn on Bluetooth on the device and the computer."
+    },
+    "accounts": {
+      "title": "Choose the account",
+      "text": "These are the first accounts of your hardware wallet. Choose the one to use in the app.",
+      "account": "Account {{n}}",
+      "loading": "Reading the accounts on the device...",
+      "more": "Show more accounts",
+      "retry": "Try again",
+      "confirmOnDevice": "Check on the device screen that the address is {{address}} and confirm there."
+    },
+    "errors": {
+      "DEVICE_NOT_FOUND": "Device not found. Connect and unlock the hardware wallet and try again.",
+      "DEVICE_LOCKED": "Unlock the hardware wallet with its PIN and try again.",
+      "DEVICE_BUSY": "The hardware wallet is being used by another program. Close it and try again.",
+      "USER_REJECTED": "Request rejected on the device.",
+      "UNSUPPORTED": "This firmware does not accept the request. Update the hardware wallet firmware.",
+      "ADDRESS_MISMATCH": "The device showed another address for this account. Nothing was connected.",
+      "SIGNATURE_MISMATCH": "The signature is not from the chosen account. Nothing was sent.",
+      "CHAIN_MISMATCH": "Only the Sintrop network is accepted.",
+      "POLICY_VIOLATION": "Request refused by the app.",
+      "INVALID_ARGUMENT": "Invalid request.",
+      "TRANSPORT_ERROR": "Could not talk to the hardware wallet. Reconnect it and try again."
+    }
   }
 }
