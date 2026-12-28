@@ -4,8 +4,8 @@
   "network": "mainnet",
   "chainId": 250225,
   "address": "0xEa5dF861568038860cc3c7FEe4f44E28C71Db31D",
-  "deployedAt": "2026-12-26",
-  "blockNumber": 3960367,
+  "deployedAt": "2026-12-28",
+  "blockNumber": 3994200,
   "transactionHash": "0xdc9ec4e6d0f598c6f63131ba1bab0bad5401d4f0f400fd078ee90bcca90c4956",
   "compiler": "0.8.27",
   "settings": {
