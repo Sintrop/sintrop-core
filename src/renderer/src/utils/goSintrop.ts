@@ -7,8 +7,12 @@ export const SINTROP_TUTORIALS_URL = 'https://www.sintrop.com/tutorials'
 const ASSET_PREFIX: Record<NodeOs, string> = {
   windows: 'go-sintrop-win64-',
   ubuntu: 'go-sintrop-linux-',
-  macos: 'go-sintrop-osx-'
+  macos: 'go-sintrop-osx-arm64-'
 }
+
+/** Name of the release file of a version, used while the release list is not loaded. */
+export const releaseFileName = (os: NodeOs, tag = 'vX.Y.Z'): string =>
+  `${ASSET_PREFIX[os]}${tag}.zip`
 
 export interface ReleaseAsset {
   name: string
@@ -21,11 +25,14 @@ export function pickReleaseAsset(assets: ReleaseAsset[], os: NodeOs): ReleaseAss
   )
 }
 
-/** Official go-sintrop start command (sintrop.com/tutorials, "How to run a Sintrop node") with the reward address filled in. */
+/**
+ * Official go-sintrop start command (tutorials of the go-sintrop repository) with the reward address
+ * filled in. The RPC answers only to this computer: a node that mines must not be open to the internet.
+ */
 export function nodeCommand(os: NodeOs, address: string): string {
   const binary = os === 'windows' ? '.\\geth.exe' : './geth'
   const etherbase = address || '0x0000000000000000000000000000000000000000'
-  return `${binary} --identity Sintrop --datadir ./sintrop_node --sintrop --syncmode "full" --networkid 250225 --cache=1024 --port 25225 --http.vhosts=* --http.addr "0.0.0.0" --http.port 8545 --http=true --miner.threads=1 --miner.etherbase=${etherbase} console`
+  return `${binary} --identity Sintrop --datadir ./sintrop_node --sintrop --syncmode "full" --cache=1024 --port 25225 --http --http.addr 127.0.0.1 --http.port 8545 --http.api eth,net,web3 --miner.threads=1 --miner.etherbase=${etherbase} console`
 }
 
 /** Terminal commands to unpack the release. The zip already stores geth as executable. */

@@ -8,7 +8,7 @@ import {
   MdCloudUpload,
   MdDashboard,
   MdHub,
-  MdMemory,
+  MdMenuBook,
   MdDescription,
   MdSearch,
   MdSettings
@@ -32,7 +32,7 @@ export function SideMenu(): JSX.Element {
         <NavItem icon={MdDashboard} label={t('menu.overview')} path="/" />
         <NavItem icon={MdSearch} label={t('menu.explorer')} path="/explorer" />
         <NavItem icon={MdAccountBalanceWallet} label={t('menu.myTokens')} path="/my-tokens" />
-        <NavItem icon={MdApps} label={t('menu.apps')} path="/apps" />
+        <NavItem icon={MdApps} label={t('menu.apps')} path="/apps" also={['/sinswap']} />
         <NavItem
           icon={MdDescription}
           label={t('menu.contracts')}
@@ -40,8 +40,8 @@ export function SideMenu(): JSX.Element {
           also={['/contract/', '/deploy']}
         />
         <NavItem icon={MdHub} label={t('menu.network')} path="/network" />
-        <NavItem icon={MdMemory} label={t('menu.mining')} path="/mining" />
         <NavItem icon={MdCloudUpload} label={t('menu.ipfs')} path="/ipfs" />
+        <NavItem icon={MdMenuBook} label={t('menu.tutorials')} path="/tutorials" />
       </nav>
 
       <div className="px-3 py-3 border-t border-border shrink-0">

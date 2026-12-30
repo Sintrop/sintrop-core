@@ -11,7 +11,12 @@ import { AppsPage } from './pages/AppsPage/AppsPage'
 import { AppDetailsPage } from './pages/AppDetailsPage/AppDetailsPage'
 import { NetworkPage } from './pages/NetworkPage/NetworkPage'
 import { MyTokensPage } from './pages/MyTokensPage/MyTokensPage'
-import { MiningPage } from './pages/MiningPage/MiningPage'
+import { TutorialsPage } from './pages/TutorialsPage/TutorialsPage'
+import { MiningTutorial } from './pages/TutorialsPage/MiningTutorial'
+import { FirstStepsTutorial } from './pages/TutorialsPage/FirstStepsTutorial'
+import { RpcTutorial } from './pages/TutorialsPage/RpcTutorial'
+import { ConnectAppTutorial } from './pages/TutorialsPage/ConnectAppTutorial'
+import { PublishContractTutorial } from './pages/TutorialsPage/PublishContractTutorial'
 import { DeployPage } from './pages/DeployPage/DeployPage'
 import { ContractsPage } from './pages/ContractsPage/ContractsPage'
 import { ContractPage } from './pages/ContractPage/ContractPage'
@@ -33,7 +38,12 @@ export function AppRoutes(): React.JSX.Element {
         <Route path="/apps/:slug" element={<AppDetailsPage />} />
         <Route path="/network" element={<NetworkPage />} />
         <Route path="/my-tokens" element={<MyTokensPage />} />
-        <Route path="/mining" element={<MiningPage />} />
+        <Route path="/tutorials" element={<TutorialsPage />} />
+        <Route path="/tutorials/first-steps" element={<FirstStepsTutorial />} />
+        <Route path="/tutorials/mining" element={<MiningTutorial />} />
+        <Route path="/tutorials/rpc" element={<RpcTutorial />} />
+        <Route path="/tutorials/connect-app" element={<ConnectAppTutorial />} />
+        <Route path="/tutorials/publish-contract" element={<PublishContractTutorial />} />
         <Route path="/contracts" element={<ContractsPage />} />
         <Route path="/contract/:address" element={<ContractPage />} />
         <Route path="/deploy" element={<DeployPage />} />

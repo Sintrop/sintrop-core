@@ -1,10 +1,10 @@
-import { JSX, ReactNode, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { getAddress, isAddress } from 'viem'
 import { useAccount } from 'wagmi'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
+import { useLatestRelease } from '@renderer/hooks/useLatestRelease'
 import { useLatestBlock } from '@renderer/explorer/hooks'
 import { CopyRow } from '@renderer/explorer/components/ui'
 import {
@@ -13,56 +13,14 @@ import {
   NodeOs,
   nodeCommand,
   pickReleaseAsset,
-  ReleaseAsset,
+  releaseFileName,
   SINTROP_TUTORIALS_URL
 } from '@renderer/utils/goSintrop'
+import { Step, Text } from './shared'
 
 const OS_LIST: NodeOs[] = ['windows', 'ubuntu', 'macos']
 
-/** Latest go-sintrop release, so the download link follows new versions without an app update. */
-function useLatestRelease(): { tag: string; assets: ReleaseAsset[] } | undefined {
-  const { data } = useQuery({
-    queryKey: ['goSintropLatestRelease'],
-    staleTime: 60 * 60 * 1000,
-    queryFn: async () => {
-      const response = await fetch(
-        'https://api.github.com/repos/Sintrop/go-sintrop/releases/latest'
-      )
-      if (!response.ok) throw new Error(`GitHub ${response.status}`)
-      const json = await response.json()
-      return { tag: String(json.tag_name), assets: (json.assets ?? []) as ReleaseAsset[] }
-    }
-  })
-  return data
-}
-
-function Step({
-  index,
-  title,
-  children
-}: {
-  index: number
-  title: string
-  children: ReactNode
-}): JSX.Element {
-  return (
-    <div className="flex gap-4">
-      <span className="w-7 h-7 shrink-0 rounded-full bg-green-primary text-white text-sm font-bold flex items-center justify-center">
-        {index}
-      </span>
-      <div className="flex-1 min-w-0 flex flex-col gap-2">
-        <p className="text-white font-semibold">{title}</p>
-        {children}
-      </div>
-    </div>
-  )
-}
-
-const Text = ({ children }: { children: ReactNode }): JSX.Element => (
-  <p className="text-gray-300 text-sm">{children}</p>
-)
-
-export function MiningPage(): JSX.Element {
+export function MiningTutorial(): JSX.Element {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { address, isConnected } = useAccount()
@@ -73,13 +31,11 @@ export function MiningPage(): JSX.Element {
   const reward = (isConnected ? address : typed.trim()) ?? ''
   const validAddress = isAddress(reward) ? getAddress(reward) : ''
   const asset = release ? pickReleaseAsset(release.assets, os) : undefined
-  const assetName =
-    asset?.name ??
-    `go-sintrop-${os === 'windows' ? 'win64' : os === 'macos' ? 'osx' : 'linux'}-${release?.tag ?? 'vX.Y.Z'}.zip`
+  const assetName = asset?.name ?? releaseFileName(os, release?.tag)
   const button = 'h-10 px-4 rounded-xl text-sm font-semibold hover:cursor-pointer flex items-center'
 
   return (
-    <ScreenPage pageTitle={t('mining.title')}>
+    <ScreenPage pageTitle={t('mining.title')} showBack>
       <div className="max-w-[820px] flex flex-col gap-4">
         <section className="p-5 rounded-2xl bg-accent/10 border border-accent/30 flex flex-col gap-2">
           <p className="text-white font-bold text-lg">{t('mining.introTitle')}</p>

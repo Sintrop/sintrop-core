@@ -7,8 +7,8 @@
     "settings": "Configurações",
     "explorer": "Explorer",
     "myTokens": "Meus tokens",
-    "mining": "Mineração",
-    "contracts": "Contratos"
+    "contracts": "Contratos",
+    "tutorials": "Tutoriais"
   },
   "header": {
     "connectWallet": "Conectar carteira",
@@ -59,7 +59,8 @@
     "code": "Código",
     "loadingCode": "Carregando o código...",
     "sourceOnGithub": "Ver no GitHub",
-    "valueToSend": "Valor a enviar (SIN)"
+    "valueToSend": "Valor a enviar (SIN)",
+    "open": "Abrir app"
   },
   "network": {
     "currentBlock": "Bloco atual",
@@ -284,7 +285,7 @@
       "ubuntu": "No computador, baixe o arquivo {{file}} da página de versões do go-sintrop.",
       "macos": "No computador, baixe o arquivo {{file}} da página de versões do go-sintrop."
     },
-    "macAppleSilicon": "A versão para macOS funciona em Macs com processador Apple (M1 ou mais novo).",
+    "macAppleSilicon": "O arquivo é para Macs com processador Apple (M1 ou mais novo). Se o seu Mac tem processador Intel, baixe na página de versões o arquivo que começa com go-sintrop-osx-amd64.",
     "downloadButton": "Baixar go-sintrop {{version}}",
     "openReleases": "Abrir página de versões",
     "extractTitle": "Extraia o arquivo",
@@ -540,6 +541,113 @@
       "notNew": "Esta carteira já enviou transações. O pedido sem taxa vale só como primeira transação.",
       "windowLimitReached": "O limite de pedidos do período foi atingido. Tente novamente mais tarde.",
       "distributorEmpty": "O distribuidor está sem SIN no momento."
+    }
+  },
+  "tutorials": {
+    "title": "Tutoriais",
+    "subtitle": "Guias passo a passo para usar a rede Sintrop, manter um nó e criar aplicativos.",
+    "list": {
+      "firstSteps": {
+        "title": "Primeiros passos",
+        "text": "Conecte uma carteira, consiga o primeiro SIN e use os apps da rede."
+      },
+      "mining": {
+        "title": "Minerar SINTROP",
+        "text": "Rode um nó no seu computador e receba SINTROP pelos blocos que encontrar."
+      },
+      "rpc": {
+        "title": "Criar o seu RPC",
+        "text": "Monte um servidor RPC próprio, com domínio e HTTPS, para hospedar o seu aplicativo."
+      },
+      "connectApp": {
+        "title": "Conectar o seu app à rede",
+        "text": "Dados da rede e exemplos de código para ler dados e enviar transações."
+      },
+      "publishContract": {
+        "title": "Publicar um contrato",
+        "text": "Compile, publique e verifique um contrato sem sair do Sintrop Core."
+      }
+    },
+    "firstSteps": {
+      "introTitle": "Comece por aqui",
+      "introText": "Toda ação na rede Sintrop é assinada pela sua carteira e paga uma pequena taxa em SINTROP (SIN). Não existe conta nem senha neste aplicativo.",
+      "walletTitle": "Tenha uma carteira",
+      "walletText": "Use a MetaMask no celular ou uma carteira física OneKey. O Sintrop Core não guarda chaves: ele só pede a assinatura à sua carteira.",
+      "walletPhrase": "Anote a frase de recuperação em papel e nunca a informe a ninguém, nem a digite em sites. Quem tem a frase controla a carteira.",
+      "connectTitle": "Conecte ao Sintrop Core",
+      "connectText": "Clique em Conectar carteira, no canto superior direito, e escolha a sua. Na MetaMask, leia o QR code com o celular. A rede Sintrop é adicionada à carteira no primeiro uso.",
+      "gasTitle": "Consiga o primeiro SIN",
+      "gasText": "Uma carteira vazia pode pedir uma vez uma pequena quantia de SIN no SIN Gas Distributor, sem pagar taxa, enquanto houver doações disponíveis.",
+      "openDistributor": "Abrir SIN Gas Distributor",
+      "gasOther": "Você também pode receber SIN de outra pessoa ou minerar.",
+      "useTitle": "Use a rede",
+      "useText": "Em Meus tokens você vê o saldo, recebe por QR code e acompanha as transferências. Em Apps estão os aplicativos com código verificado."
+    },
+    "rpc": {
+      "introTitle": "O que é um RPC",
+      "introText": "O RPC é o endereço pelo qual aplicativos e carteiras leem a blockchain e enviam transações. Por trás dele há um nó, que guarda uma cópia completa da rede.",
+      "introWhy": "Com o seu próprio RPC, o seu aplicativo não depende do servidor de ninguém, e a rede fica mais descentralizada.",
+      "needTitle": "O que você precisa",
+      "needServer": "Um servidor com Ubuntu 22.04 ou mais novo, 2 GB de memória ou mais e disco SSD com 40 GB ou mais.",
+      "needDomain": "Um domínio ou subdomínio apontando para o IP do servidor (registro DNS do tipo A).",
+      "needSeparate": "Um servidor só para isso: não minere nem guarde carteiras nele.",
+      "domainLabel": "Informe o domínio do seu RPC para preencher os comandos abaixo.",
+      "invalidDomain": "Informe só o domínio, como rpc.example.com.",
+      "prepareTitle": "Prepare o servidor",
+      "prepareText": "Entre no servidor por SSH e instale os programas necessários. Clique em um bloco para copiar.",
+      "firewallText": "No firewall, abra só o SSH, o site (portas 80 e 443) e a porta 25225, usada pelo nó para conversar com a rede. Se o provedor do servidor tiver um firewall próprio, libere as mesmas portas nele, com a 25225 em TCP e UDP.",
+      "installTitle": "Instale o go-sintrop",
+      "installText": "Os comandos baixam a versão mais recente, conferem se o arquivo está íntegro e instalam o programa. A conferência deve mostrar OK. Eles servem para servidores x86-64.",
+      "serviceTitle": "Rode o nó como serviço",
+      "serviceText": "O nó roda com um usuário próprio, inicia junto com o servidor e volta sozinho se parar. O RPC fica acessível só dentro do servidor.",
+      "syncTitle": "Espere a sincronização",
+      "syncText": "O nó baixa e confere todos os blocos, o que leva algum tempo. Para acompanhar (Ctrl + C sai sem parar o nó):",
+      "syncCheck": "Para ver o bloco em que o seu nó está. Ele está pronto quando alcançar o bloco atual da rede.",
+      "proxyTitle": "Abra o RPC com HTTPS",
+      "proxyText": "O nginx recebe os pedidos da internet, limita o excesso por IP e repassa ao nó. O certbot emite o certificado HTTPS e o renova sozinho.",
+      "testTitle": "Teste de outro computador",
+      "testText": "A resposta deve trazer \"result\":\"0x3d171\", que é o número 250225, o identificador da rede Sintrop.",
+      "useTitle": "Use o seu RPC",
+      "useText": "Adicione {{url}} nas Configurações do Sintrop Core, na sua carteira ou no código do seu aplicativo.",
+      "careTitle": "Cuidados",
+      "carePort": "Nunca abra a porta 8545 para a internet. O acesso é sempre pelo nginx.",
+      "careKeys": "Não ative as APIs admin, debug, miner ou personal.",
+      "careDisk": "A cópia da rede cresce com o tempo. Acompanhe o espaço livre com df -h.",
+      "careUpdate": "Para atualizar quando sair uma versão nova do go-sintrop:"
+    },
+    "connectApp": {
+      "introTitle": "Compatível com as ferramentas do Ethereum",
+      "introText": "A Sintrop usa a mesma máquina virtual do Ethereum. Bibliotecas como viem, wagmi e ethers e carteiras como a MetaMask funcionam com os dados abaixo.",
+      "dataTitle": "Dados da rede",
+      "name": "Nome",
+      "currency": "Moeda (casas decimais)",
+      "readTitle": "Leia dados da rede",
+      "readText": "Exemplo com viem. A mesma definição serve para o wagmi.",
+      "walletTitle": "Adicione a rede à carteira",
+      "walletText": "Peça à carteira do usuário para incluir a Sintrop. O usuário confirma na própria carteira.",
+      "txTitle": "Envie transações do tipo legacy",
+      "txText": "A rede não usa taxa base (EIP-1559). Envie as transações como legacy, com o preço de gas informado pelo RPC.",
+      "contractsTitle": "Compile para uma EVM compatível",
+      "contractsText": "Use a versão paris ou anterior. Contratos compilados para shanghai ou mais novas usam instruções que a rede não tem e falham.",
+      "rpcTitle": "Use o seu próprio RPC",
+      "rpcText": "O RPC público é compartilhado e pode ficar lento. Para um aplicativo com muitos acessos, monte o seu."
+    },
+    "publishContract": {
+      "introTitle": "Do código à rede",
+      "introText": "O Sintrop Core compila o contrato no seu computador, publica pela sua carteira e confere se o código na rede é o mesmo que você escreveu.",
+      "introWarning": "Um contrato publicado não pode ser alterado nem apagado. Teste antes em uma rede local, como a do Hardhat.",
+      "writeTitle": "Escreva e teste o contrato",
+      "writeText": "Use Solidity 0.8.27. Os contratos da OpenZeppelin 5.4.0 já vêm no aplicativo e podem ser importados com @openzeppelin/contracts.",
+      "filesTitle": "Adicione os arquivos",
+      "filesText": "Abra a tela Publicar contrato e envie os arquivos .sol, ou a pasta inteira para manter os caminhos.",
+      "compileTitle": "Compile",
+      "compileText": "As configurações padrão (otimizador com 200 execuções e EVM paris) funcionam na rede. Escolha o contrato e preencha os parâmetros do construtor.",
+      "publishTitle": "Publique pela carteira",
+      "publishText": "Confira os parâmetros com atenção e confirme na carteira, que precisa ter SIN para a taxa. O código-fonte vai antes para o IPFS, para que qualquer pessoa possa ler.",
+      "openTitle": "Abra o contrato",
+      "openText": "Depois da confirmação, abra o contrato pelo endereço para conferir o código e usar as funções.",
+      "verifyTitle": "Apareça em Apps",
+      "verifyText": "Salve a pasta de deployment e abra um Pull Request no repositório do Sintrop Core com ela e com o registro do app em deployments/mainnet/apps.json."
     }
   }
 }

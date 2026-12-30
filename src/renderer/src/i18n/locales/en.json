@@ -7,8 +7,8 @@
     "settings": "Settings",
     "explorer": "Explorer",
     "myTokens": "My tokens",
-    "mining": "Mining",
-    "contracts": "Contracts"
+    "contracts": "Contracts",
+    "tutorials": "Tutorials"
   },
   "header": {
     "connectWallet": "Connect wallet",
@@ -59,7 +59,8 @@
     "code": "Code",
     "loadingCode": "Loading the code...",
     "sourceOnGithub": "View on GitHub",
-    "valueToSend": "Value to send (SIN)"
+    "valueToSend": "Value to send (SIN)",
+    "open": "Open app"
   },
   "network": {
     "currentBlock": "Current block",
@@ -284,7 +285,7 @@
       "ubuntu": "On your computer, download the {{file}} file from the go-sintrop releases page.",
       "macos": "On your computer, download the {{file}} file from the go-sintrop releases page."
     },
-    "macAppleSilicon": "The macOS build runs on Macs with Apple chips (M1 or newer).",
+    "macAppleSilicon": "The file is for Macs with an Apple processor (M1 or newer). If your Mac has an Intel processor, download the file that starts with go-sintrop-osx-amd64 from the releases page.",
     "downloadButton": "Download go-sintrop {{version}}",
     "openReleases": "Open releases page",
     "extractTitle": "Extract the file",
@@ -540,6 +541,113 @@
       "notNew": "This wallet has already sent transactions. A claim without fees is only possible as the first transaction.",
       "windowLimitReached": "The claim limit for this period has been reached. Try again later.",
       "distributorEmpty": "The distributor has no SIN right now."
+    }
+  },
+  "tutorials": {
+    "title": "Tutorials",
+    "subtitle": "Step-by-step guides to use the Sintrop network, keep a node and build apps.",
+    "list": {
+      "firstSteps": {
+        "title": "First steps",
+        "text": "Connect a wallet, get your first SIN and use the apps of the network."
+      },
+      "mining": {
+        "title": "Mine SINTROP",
+        "text": "Run a node on your computer and receive SINTROP for the blocks you find."
+      },
+      "rpc": {
+        "title": "Run your own RPC",
+        "text": "Set up your own RPC server, with a domain and HTTPS, to host your app."
+      },
+      "connectApp": {
+        "title": "Connect your app to the network",
+        "text": "Network details and code examples to read data and send transactions."
+      },
+      "publishContract": {
+        "title": "Publish a contract",
+        "text": "Compile, publish and verify a contract without leaving Sintrop Core."
+      }
+    },
+    "firstSteps": {
+      "introTitle": "Start here",
+      "introText": "Every action on the Sintrop network is signed by your wallet and pays a small fee in SINTROP (SIN). This app has no account and no password.",
+      "walletTitle": "Have a wallet",
+      "walletText": "Use MetaMask on your phone or a OneKey hardware wallet. Sintrop Core does not keep keys: it only asks your wallet to sign.",
+      "walletPhrase": "Write the recovery phrase on paper, never tell it to anyone and never type it into websites. Whoever has the phrase controls the wallet.",
+      "connectTitle": "Connect to Sintrop Core",
+      "connectText": "Click Connect wallet, in the top right corner, and choose yours. With MetaMask, scan the QR code with your phone. The Sintrop network is added to the wallet on first use.",
+      "gasTitle": "Get your first SIN",
+      "gasText": "An empty wallet can ask once for a small amount of SIN in the SIN Gas Distributor, without paying a fee, while donations are available.",
+      "openDistributor": "Open SIN Gas Distributor",
+      "gasOther": "You can also receive SIN from someone else or mine it.",
+      "useTitle": "Use the network",
+      "useText": "My tokens shows your balance, receives by QR code and lists your transfers. Apps lists the applications with verified code."
+    },
+    "rpc": {
+      "introTitle": "What an RPC is",
+      "introText": "The RPC is the address apps and wallets use to read the blockchain and send transactions. Behind it there is a node, which stores a complete copy of the network.",
+      "introWhy": "With your own RPC, your app does not depend on anyone else's server, and the network becomes more decentralized.",
+      "needTitle": "What you need",
+      "needServer": "A server with Ubuntu 22.04 or newer, at least 2 GB of memory and an SSD with at least 40 GB.",
+      "needDomain": "A domain or subdomain pointing to the server's IP (a DNS record of type A).",
+      "needSeparate": "A server just for this: do not mine or keep wallets on it.",
+      "domainLabel": "Enter the domain of your RPC to fill in the commands below.",
+      "invalidDomain": "Enter only the domain, such as rpc.example.com.",
+      "prepareTitle": "Prepare the server",
+      "prepareText": "Log in to the server over SSH and install the required programs. Click a block to copy it.",
+      "firewallText": "In the firewall, open only SSH, the website (ports 80 and 443) and port 25225, which the node uses to talk to the network. If the server provider has its own firewall, open the same ports there, with 25225 in TCP and UDP.",
+      "installTitle": "Install go-sintrop",
+      "installText": "The commands download the latest version, check that the file is intact and install the program. The check must show OK. They are for x86-64 servers.",
+      "serviceTitle": "Run the node as a service",
+      "serviceText": "The node runs with its own user, starts with the server and comes back by itself if it stops. The RPC is reachable only from inside the server.",
+      "syncTitle": "Wait for the sync",
+      "syncText": "The node downloads and checks every block, which takes some time. To follow it (Ctrl + C leaves without stopping the node):",
+      "syncCheck": "To see which block your node is at. It is ready when it reaches the current block of the network.",
+      "proxyTitle": "Open the RPC with HTTPS",
+      "proxyText": "nginx receives the requests from the internet, limits the excess per IP and passes them to the node. certbot issues the HTTPS certificate and renews it by itself.",
+      "testTitle": "Test from another computer",
+      "testText": "The answer must contain \"result\":\"0x3d171\", which is the number 250225, the identifier of the Sintrop network.",
+      "useTitle": "Use your RPC",
+      "useText": "Add {{url}} in the Settings of Sintrop Core, in your wallet or in the code of your app.",
+      "careTitle": "Good practices",
+      "carePort": "Never open port 8545 to the internet. Access always goes through nginx.",
+      "careKeys": "Do not enable the admin, debug, miner or personal APIs.",
+      "careDisk": "The copy of the network grows over time. Check the free space with df -h.",
+      "careUpdate": "To update when a new go-sintrop version is released:"
+    },
+    "connectApp": {
+      "introTitle": "Compatible with Ethereum tools",
+      "introText": "Sintrop uses the same virtual machine as Ethereum. Libraries such as viem, wagmi and ethers and wallets such as MetaMask work with the details below.",
+      "dataTitle": "Network details",
+      "name": "Name",
+      "currency": "Currency (decimals)",
+      "readTitle": "Read data from the network",
+      "readText": "Example with viem. The same definition works with wagmi.",
+      "walletTitle": "Add the network to the wallet",
+      "walletText": "Ask the user's wallet to include Sintrop. The user confirms in the wallet itself.",
+      "txTitle": "Send legacy transactions",
+      "txText": "The network has no base fee (EIP-1559). Send transactions as legacy, with the gas price given by the RPC.",
+      "contractsTitle": "Compile for a compatible EVM",
+      "contractsText": "Use the paris version or older. Contracts compiled for shanghai or newer use instructions the network does not have, and fail.",
+      "rpcTitle": "Use your own RPC",
+      "rpcText": "The public RPC is shared and can get slow. For an app with many users, run your own."
+    },
+    "publishContract": {
+      "introTitle": "From code to the network",
+      "introText": "Sintrop Core compiles the contract on your computer, publishes it with your wallet and checks that the code on the network is the one you wrote.",
+      "introWarning": "A published contract cannot be changed or deleted. Test it first on a local network, such as Hardhat's.",
+      "writeTitle": "Write and test the contract",
+      "writeText": "Use Solidity 0.8.27. The OpenZeppelin 5.4.0 contracts ship with the app and can be imported with @openzeppelin/contracts.",
+      "filesTitle": "Add the files",
+      "filesText": "Open the Publish contract screen and send the .sol files, or the whole folder to keep the paths.",
+      "compileTitle": "Compile",
+      "compileText": "The default settings (optimizer with 200 runs and EVM paris) work on the network. Choose the contract and fill in the constructor parameters.",
+      "publishTitle": "Publish with your wallet",
+      "publishText": "Check the parameters carefully and confirm in the wallet, which needs SIN for the fee. The source code goes to IPFS first, so anyone can read it.",
+      "openTitle": "Open the contract",
+      "openText": "After the confirmation, open the contract by its address to check the code and use its functions.",
+      "verifyTitle": "Be listed in Apps",
+      "verifyText": "Save the deployment folder and open a Pull Request in the Sintrop Core repository with it and the app entry in deployments/mainnet/apps.json."
     }
   }
 }
