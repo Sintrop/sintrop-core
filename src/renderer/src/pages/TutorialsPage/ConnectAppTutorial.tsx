@@ -15,7 +15,7 @@ const VIEM = `import { createPublicClient, defineChain, http } from 'viem'
 export const sintrop = defineChain({
   id: ${sintrop.id},
   name: '${sintrop.name}',
-  nativeCurrency: { name: 'SINTROP', symbol: 'SINTROP', decimals: 18 },
+  nativeCurrency: { name: 'SINTROP', symbol: 'SIN', decimals: 18 },
   rpcUrls: { default: { http: ['${RPC}'] } },
   blockExplorers: { default: { name: '${sintrop.blockExplorers.default.name}', url: '${EXPLORER}' } }
 })
@@ -29,7 +29,7 @@ const ADD_CHAIN = `await window.ethereum.request({
     {
       chainId: '${CHAIN_HEX}',
       chainName: '${sintrop.name}',
-      nativeCurrency: { name: 'SINTROP', symbol: 'SINTROP', decimals: 18 },
+      nativeCurrency: { name: 'SINTROP', symbol: 'SIN', decimals: 18 },
       rpcUrls: ['${RPC}'],
       blockExplorerUrls: ['${EXPLORER}']
     }
@@ -70,7 +70,7 @@ export function ConnectAppTutorial(): JSX.Element {
               {sintrop.id} ({CHAIN_HEX})
             </DataItem>
             <DataItem label="RPC">{RPC}</DataItem>
-            <DataItem label={t('tutorials.connectApp.currency')}>SINTROP (18)</DataItem>
+            <DataItem label={t('tutorials.connectApp.currency')}>SIN (18)</DataItem>
             <DataItem label="Explorer">{EXPLORER}</DataItem>
           </div>
         </Section>

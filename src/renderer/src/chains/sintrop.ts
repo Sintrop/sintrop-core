@@ -6,7 +6,7 @@ export const sintrop = /*#__PURE__*/ defineChain({
   nativeCurrency: {
     decimals: 18,
     name: 'SINTROP',
-    symbol: 'SINTROP'
+    symbol: 'SIN'
   },
   rpcUrls: {
     default: {
