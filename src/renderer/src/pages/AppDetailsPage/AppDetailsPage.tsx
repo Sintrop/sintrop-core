@@ -1,6 +1,6 @@
 import { JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { MdCode, MdOpenInNew, MdSearch } from 'react-icons/md'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { getApp } from '@renderer/data/apps'
@@ -11,6 +11,7 @@ import { ContractItem } from './components/Contracts/ContractItem'
 export function AppDetailsPage(): JSX.Element {
   const { t, i18n } = useTranslation()
   const { slug } = useParams()
+  const navigate = useNavigate()
   const app = getApp(slug)
   const [search, setSearch] = useState('')
 
@@ -46,6 +47,14 @@ export function AppDetailsPage(): JSX.Element {
           </p>
 
           <div className="flex flex-wrap gap-3">
+            {app.screen && (
+              <button
+                onClick={() => navigate(app.screen!)}
+                className="h-9 px-4 rounded-xl bg-green-primary hover:bg-green-hover text-sm text-white font-semibold hover:cursor-pointer"
+              >
+                {t('appDetails.open')}
+              </button>
+            )}
             {app.website && <LinkButton href={app.website} label={t('appDetails.website')} />}
             <LinkButton href={app.repository} label={t('appDetails.repository')} code />
           </div>

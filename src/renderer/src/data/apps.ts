@@ -113,6 +113,8 @@ export interface ImpactApp {
   icon: string
   website: string | null
   repository: string
+  /** route of the app inside Sintrop Core, when it has its own screen */
+  screen?: string
   contracts: AppContract[]
 }
 

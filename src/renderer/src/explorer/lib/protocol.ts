@@ -19,7 +19,7 @@ function contractByName(name: string): { address: string; abi: Abi } | undefined
 
 /** Contracts of the Regeneration Credit protocol, all published versions. */
 export const protocolContracts = deployedContracts.filter((contract) =>
-  contract.sourceUrl?.includes('core-contracts')
+  contract.deployment?.startsWith('RegenerationCredit/')
 )
 
 export const rcToken = contractByName('RegenerationCredit')

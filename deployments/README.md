@@ -16,7 +16,8 @@ deployments/
 - A new version never replaces an old one: deploy scripts create the next `v<N>` folder, so the history of every contract stays in the repository.
 - `deployment.json` records the compiler (`compiler`) and its `settings` (optimizer, runs, EVM version), so anyone can compile the source again and compare it with the code on the network. Deploys also record `blockNumber` and `transactionHash`.
 - The older contracts were verified against the network with solc 0.8.27, EVM paris and the optimizer off. New contracts use the settings of the Regeneration Credit contracts: optimizer on with 200 runs and EVM paris.
-- `RegenerationCredit/v1` lists the 22 contracts of the protocol in `contracts`. Their source code is maintained in [Sintrop/core-contracts](https://github.com/Sintrop/core-contracts).
+- `RegenerationCredit/v1` and `RegenerationCredit/v2` list the 22 contracts of the protocol in `contracts`. Their source code is maintained in [Sintrop/regeneration-credit](https://github.com/Sintrop/regeneration-credit). v2 replaced v1, whose state was migrated to it.
+- `RegenerationCreditMarket` replaced `RCMarket`, which uses the v1 token.
 - `deployments/localhost` is ignored by git.
 
 ## Apps

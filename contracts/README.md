@@ -1,8 +1,8 @@
 # Sintrop Core contracts
 
-Source code, tests and deploy scripts of the contracts published on the Sintrop network: the Humans Peace Treaty and the Regeneration Credit market. Contracts that are no longer maintained keep their published versions in `deployments/`.
+Source code, tests and deploy scripts of the contracts published on the Sintrop network: the Humans Peace Treaty, the Regeneration Credit market and Sinswap, among others. Contracts that are no longer maintained keep their published versions in `deployments/`.
 
-The protocol contracts of the Regeneration Credit are maintained in [Sintrop/core-contracts](https://github.com/Sintrop/core-contracts).
+The protocol contracts of the Regeneration Credit are maintained in [Sintrop/regeneration-credit](https://github.com/Sintrop/regeneration-credit).
 
 ## Setup
 

@@ -36,7 +36,7 @@ export function SinswapPage(): JSX.Element {
   }
 
   return (
-    <ScreenPage pageTitle="Sinswap" subtitle={t('sinswap.subtitle')}>
+    <ScreenPage pageTitle="Sinswap" subtitle={t('sinswap.subtitle')} showBack>
       {!sinswap ? (
         <Card>
           <p className="py-6 text-center text-sm text-gray-300">{t('sinswap.notDeployed')}</p>
