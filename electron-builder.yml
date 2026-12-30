@@ -48,7 +48,7 @@ mac:
 dmg:
   artifactName: ${name}-${version}.${ext}
 linux:
-  executableName: sintrop-core
+  executableName: sintrop
   target:
     - AppImage
     - deb
