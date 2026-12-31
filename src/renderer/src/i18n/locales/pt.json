@@ -113,7 +113,11 @@
     "continue": "Continuar",
     "errorOnExecuteTransaction": "Erro ao realizar a transação",
     "close": "Fechar",
-    "copiedToClipboard": "Copiado para a área de transferência"
+    "copiedToClipboard": "Copiado para a área de transferência",
+    "nonceGapTitle": "Transação parada na fila",
+    "nonceGapText": "A carteira enviou esta transação com o número {{sent}}, mas a rede espera o número {{expected}} desta conta. Isso acontece quando o histórico guardado na carteira é diferente do da rede.",
+    "nonceGapFix": "Na MetaMask do celular, abra Configurações > Avançado e toque em Redefinir conta. Isso limpa só o histórico de atividades da carteira. O saldo e as chaves não mudam.",
+    "nonceGapQueue": "Esta transação continua na fila e pode ser executada quando os números anteriores forem usados. Não repita um pagamento sem conferir."
   },
   "settings": "Configurações",
   "today": "hoje",

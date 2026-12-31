@@ -113,7 +113,11 @@
     "continue": "Continue",
     "errorOnExecuteTransaction": "Error executing the transaction",
     "close": "Close",
-    "copiedToClipboard": "Copied to clipboard"
+    "copiedToClipboard": "Copied to clipboard",
+    "nonceGapTitle": "Transaction waiting in the queue",
+    "nonceGapText": "The wallet sent this transaction with number {{sent}}, but the network expects number {{expected}} from this account. This happens when the history kept in the wallet differs from the network.",
+    "nonceGapFix": "In MetaMask on your phone, open Settings > Advanced and tap Reset account. This only clears the activity history of the wallet. Your balance and keys do not change.",
+    "nonceGapQueue": "This transaction stays in the queue and may be executed once the previous numbers are used. Do not repeat a payment without checking."
   },
   "settings": "Settings",
   "today": "today",

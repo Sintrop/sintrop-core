@@ -2,6 +2,7 @@ import { JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaRegCopy } from 'react-icons/fa6'
 import { MdClose } from 'react-icons/md'
+import { useNonceGap } from '@renderer/hooks/useNonceGap'
 
 interface Props {
   transactionHash?: `0x${string}`
@@ -25,6 +26,7 @@ export function TransactionLoading({
   errorMessage
 }: Props): JSX.Element {
   const { t } = useTranslation()
+  const nonceGap = useNonceGap(transactionHash, loading)
 
   function handleCopyHash(): void {
     navigator.clipboard.writeText(transactionHash as string)
@@ -49,6 +51,17 @@ export function TransactionLoading({
             <div className="flex flex-col gap-5 w-full items-center pt-5">
               <div className="w-12 h-12 rounded-full border-4 border-accent border-t-transparent animate-spin" />
               <p className="text-white">{t('txLoading.processingTransaction')}...</p>
+            </div>
+          )}
+
+          {nonceGap && (
+            <div className="mt-5 p-3 rounded-xl bg-amber-400/10 border border-amber-400/30 flex flex-col gap-2">
+              <p className="text-amber-300 text-sm font-semibold">{t('txLoading.nonceGapTitle')}</p>
+              <p className="text-gray-200 text-sm">
+                {t('txLoading.nonceGapText', { ...nonceGap })}
+              </p>
+              <p className="text-gray-200 text-sm">{t('txLoading.nonceGapFix')}</p>
+              <p className="text-gray-200 text-sm">{t('txLoading.nonceGapQueue')}</p>
             </div>
           )}
 
