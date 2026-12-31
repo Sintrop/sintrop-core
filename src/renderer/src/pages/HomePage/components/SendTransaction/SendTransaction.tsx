@@ -1,20 +1,18 @@
-import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
-import { useSwitchChain } from '@renderer/hooks/useChainSwitch'
-import { FormEvent, JSX, useEffect, useState } from 'react'
+import { FormEvent, JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { parseEther } from 'viem'
-import { useAccount, useBalance, useSendTransaction, useWaitForTransactionReceipt } from 'wagmi'
+import { isAddress, parseEther } from 'viem'
+import { useAccount, useBalance, useWaitForTransactionReceipt } from 'wagmi'
+import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
+import { useSendTransaction } from '@renderer/hooks/useSintropTransaction'
 
 export function SendTransaction(): JSX.Element {
   const { t } = useTranslation()
   const [to, setTo] = useState('')
   const [value, setValue] = useState('')
-  const [insufficientBalance, setInsufficientBalance] = useState(false)
   const [displayLoadingTx, setDisplayLoadingTx] = useState(false)
 
-  const { address } = useAccount()
+  const { address, isConnected } = useAccount()
   const { data } = useBalance({ address })
-  const { switchChain, isSuccess: isSuccessSwitch } = useSwitchChain()
   const { data: hash, sendTransaction, isPending, isError, error } = useSendTransaction()
   const {
     isLoading,
@@ -25,27 +23,14 @@ export function SendTransaction(): JSX.Element {
   const errorMessage = error ? error.message : errorTx ? errorTx.message : ''
 
   const balance = data ? parseFloat(data.formatted) : 0
+  const insufficientBalance = parseFloat(value) > balance
+  const invalidAddress = to.trim() !== '' && !isAddress(to.trim())
 
-  useEffect(() => {
-    if (parseFloat(value) > balance) {
-      setInsufficientBalance(true)
-    } else {
-      setInsufficientBalance(false)
-    }
-  }, [balance, value])
-
-  async function handleSendTransaction(e: FormEvent<HTMLFormElement>): Promise<void> {
+  function handleSendTransaction(e: FormEvent<HTMLFormElement>): void {
     e.preventDefault()
 
     setDisplayLoadingTx(true)
-
-    await switchChain()
-    if (!isSuccessSwitch) {
-      setDisplayLoadingTx(false)
-      return
-    }
-
-    sendTransaction({ to: to as `0x${string}`, value: parseEther(value) })
+    sendTransaction({ to: to.trim() as `0x${string}`, value: parseEther(value) })
   }
 
   function transactionSuccess(): void {
@@ -55,39 +40,42 @@ export function SendTransaction(): JSX.Element {
   }
 
   return (
-    <div className="flex flex-col">
-      <p className="text-gray-400 text-sm">{t('overview.sendTransaction')}</p>
+    <div className="flex flex-col p-6 rounded-2xl bg-card-1 border border-border">
+      <p className="text-muted text-sm">{t('overview.sendTransaction')}</p>
 
-      <form className="flex flex-col w-[400px]" onSubmit={handleSendTransaction}>
-        <label className="text-white text-sm">{t('overview.to')}:</label>
+      <form className="flex flex-col gap-3 mt-4" onSubmit={handleSendTransaction}>
         <input
-          className="w-full h-10 rounded-2xl px-5 bg-card-2 text-white"
-          placeholder={t('overview.typeHere')}
+          className="w-full h-10 rounded-xl px-4 bg-card-2 border border-border text-white placeholder:text-muted outline-none focus:border-accent/50"
+          placeholder={t('overview.to')}
           value={to}
           onChange={(e) => setTo(e.target.value)}
           required
         />
 
-        <label className="text-white text-sm mt-3">{t('overview.value')}:</label>
         <input
-          className="w-full h-10 rounded-2xl px-5 bg-card-2 text-white"
-          placeholder={t('overview.typeHere')}
+          className="w-full h-10 rounded-xl px-4 bg-card-2 border border-border text-white placeholder:text-muted outline-none focus:border-accent/50"
+          placeholder={`${t('overview.value')} (SIN)`}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           type="number"
+          min="0"
+          step="any"
           required
         />
 
+        {invalidAddress && <p className="text-red-400 text-sm">{t('overview.invalidAddress')}</p>}
         {insufficientBalance && (
-          <p className="text-red-500 font-semibold mt-1">{t('overview.insufficientBalance')}!</p>
+          <p className="text-red-400 text-sm">{t('overview.insufficientBalance')}</p>
         )}
 
         <button
-          className="w-full bg-green-primary h-10 rounded-2xl mt-5 font-semibold text-white hover:cursor-pointer disabled:opacity-45 disabled:cursor-default"
+          className="w-full h-10 rounded-xl bg-green-primary hover:bg-green-hover font-semibold text-white hover:cursor-pointer disabled:opacity-40 disabled:cursor-default"
           type="submit"
-          disabled={insufficientBalance || !to.trim() || !value.trim()}
+          disabled={
+            !isConnected || insufficientBalance || invalidAddress || !to.trim() || !value.trim()
+          }
         >
-          {t('overview.send')}
+          {isConnected ? t('overview.send') : t('overview.connectToSend')}
         </button>
       </form>
 

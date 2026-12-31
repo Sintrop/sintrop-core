@@ -6,11 +6,11 @@ export const sintrop = /*#__PURE__*/ defineChain({
   nativeCurrency: {
     decimals: 18,
     name: 'SINTROP',
-    symbol: 'SINTROP'
+    symbol: 'SIN'
   },
   rpcUrls: {
     default: {
-      http: ['https://rpc.sintrop.com']
+      http: ['https://rpc.sintrop.com', 'https://rpc2.sintrop.com']
     }
   },
   blockExplorers: {
@@ -19,5 +19,5 @@ export const sintrop = /*#__PURE__*/ defineChain({
       url: 'https://explorer.sintrop.com'
     }
   },
-  testnet: true
+  testnet: false
 })

@@ -1,9 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
 import i18n from '@renderer/i18n'
 import { createContext, JSX, ReactNode, useEffect, useState } from 'react'
+import { OFFICIAL_RPCS } from '@renderer/services/rpcUrl'
+
+export type UrlType = 'ipfsApi' | 'ipfsGateway' | 'rpc'
 
 interface ChangeOrAddUrlToListProps {
-  type: 'ipfsApi' | 'ipfsGateway' | 'rpc' | 'sequoiaRpc'
+  type: UrlType
   url: string
 }
 
@@ -13,11 +16,10 @@ export interface SettingsContextProps {
   ipfsGatewayList: string[]
   ipfsApiList: string[]
   rpcUrl: string
-  sequoiaRpcUrl: string
   rpcList: string[]
-  sequoiaRpcList: string[]
   addUrlToList: (data: ChangeOrAddUrlToListProps) => void
   changeBaseUrl: (data: ChangeOrAddUrlToListProps) => void
+  removeUrl: (data: ChangeOrAddUrlToListProps) => void
   handleChangeLanguage: (lang: string) => void
 }
 
@@ -26,136 +28,135 @@ interface SettingsProviderProps {
 }
 export const SettingsContext = createContext({} as SettingsContextProps)
 
+const DEFAULT_IPFS_API = import.meta.env.VITE_DEFAULT_IPFS_API_URL || 'https://apiipfs.sintrop.com'
+const DEFAULT_IPFS_GATEWAY =
+  import.meta.env.VITE_DEFAULT_IPFS_GATEWAY_URL || 'https://ipfs.sintrop.com'
+
+/** Servers run by Sintrop: always listed, the first one is the default, and they cannot be removed. */
+export const OFFICIAL_URLS: Record<UrlType, string[]> = {
+  rpc: OFFICIAL_RPCS,
+  ipfsApi: [DEFAULT_IPFS_API],
+  ipfsGateway: [DEFAULT_IPFS_GATEWAY]
+}
+
+/** Testnet removed from the app: dropped from lists saved by older versions. */
+const RETIRED_URLS = ['https://sequoiarpc.sintrop.com']
+
+const LIST_KEYS: Record<UrlType, string> = {
+  rpc: 'rpcList',
+  ipfsApi: 'ipfsApiList',
+  ipfsGateway: 'ipfsGatewayList'
+}
+const SELECTED_KEYS: Record<UrlType, string> = {
+  rpc: 'rpcUrl',
+  ipfsApi: 'ipfsApiUrl',
+  ipfsGateway: 'ipfsGatewayUrl'
+}
+
+export const normalizeUrl = (url: string): string => url.trim().replace(/\/+$/, '')
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function write(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // kept for this session only
+  }
+}
+
+/** Official servers first, then the ones added by the person (saved without the official ones). */
+function loadList(type: UrlType): string[] {
+  let saved: string[] = []
+  try {
+    saved = JSON.parse(read(LIST_KEYS[type]) ?? '[]') as string[]
+  } catch {
+    saved = []
+  }
+  const custom = saved
+    .map(normalizeUrl)
+    .filter((url) => url && !RETIRED_URLS.includes(url) && !OFFICIAL_URLS[type].includes(url))
+  return [...new Set([...OFFICIAL_URLS[type], ...custom])]
+}
+
+function loadSelected(type: UrlType, list: string[]): string {
+  const saved = normalizeUrl(read(SELECTED_KEYS[type]) ?? '')
+  return list.includes(saved) ? saved : OFFICIAL_URLS[type][0]
+}
+
+function saveList(type: UrlType, list: string[]): void {
+  write(LIST_KEYS[type], JSON.stringify(list.filter((url) => !OFFICIAL_URLS[type].includes(url))))
+}
+
 export function SettingsProvider({ children }: SettingsProviderProps): JSX.Element {
   const { changeLanguage, language } = i18n
-  const defaultIpfsGateway = import.meta.env.VITE_DEFAULT_IPFS_GATEWAY_URL
-  const defaultIpfsApi = import.meta.env.VITE_DEFAULT_IPFS_API_URL
-  const defaultRpc = import.meta.env.VITE_DEFAULT_RPC_URL
-  const defaultSequoiaRpc = import.meta.env.VITE_DEFAULT_SEQUOIA_RPC_URL
 
-  const [ipfsGatewayURL, setIpfsGatewayURL] = useState<string>('https://ipfs.sintrop.com')
-  const [ipfsApiUrl, setIpfsApiUrl] = useState<string>('https://apiipfs.sintrop.com')
-  const [ipfsGatewayList, setIpfsGatewayList] = useState<string[]>([])
-  const [ipfsApiList, setIpfsApiList] = useState<string[]>([])
-  const [rpcUrl, setRpcUrl] = useState<string>('https://rpc.sintrop.com')
-  const [rpcList, setRpcList] = useState<string[]>([])
-  const [sequoiaRpcUrl, setSequoiaRpcUrl] = useState<string>('https://sequoiarpc.sintrop.com')
-  const [sequoiaRpcList, setSequoiaRpcList] = useState<string[]>([])
+  // read synchronously, so the app never starts with the defaults and then switches
+  const [lists, setLists] = useState<Record<UrlType, string[]>>(() => ({
+    rpc: loadList('rpc'),
+    ipfsApi: loadList('ipfsApi'),
+    ipfsGateway: loadList('ipfsGateway')
+  }))
+  const [selected, setSelected] = useState<Record<UrlType, string>>(() => ({
+    rpc: loadSelected('rpc', lists.rpc),
+    ipfsApi: loadSelected('ipfsApi', lists.ipfsApi),
+    ipfsGateway: loadSelected('ipfsGateway', lists.ipfsGateway)
+  }))
 
+  // the saved language is applied once, when the app opens
   useEffect(() => {
-    getSavedLanguage()
-    getListUrls()
-    getSetUrls()
+    const saved = read('language')
+    if (saved && language !== saved) changeLanguage(saved)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function getListUrls(): Promise<void> {
-    const resIpfsGatewayList = await localStorage.getItem('ipfsGatewayList')
-    if (resIpfsGatewayList) {
-      setIpfsGatewayList(JSON.parse(resIpfsGatewayList))
-    } else {
-      setIpfsGatewayList([defaultIpfsGateway])
-    }
-
-    const resIpfsApiList = await localStorage.getItem('ipfsApiList')
-    if (resIpfsApiList) {
-      setIpfsApiList(JSON.parse(resIpfsApiList))
-    } else {
-      setIpfsApiList([defaultIpfsApi])
-    }
-
-    const resRpcList = await localStorage.getItem('rpcList')
-    if (resRpcList) {
-      setRpcList(JSON.parse(resRpcList))
-    } else {
-      setRpcList([defaultRpc])
-    }
-
-    const resSequoiaRpcList = await localStorage.getItem('sequoiaRpcList')
-    if (resSequoiaRpcList) {
-      setSequoiaRpcList(JSON.parse(resSequoiaRpcList))
-    } else {
-      setSequoiaRpcList([defaultSequoiaRpc])
-    }
-  }
-
-  async function getSetUrls(): Promise<void> {
-    const resIpfsApiUrl = await localStorage.getItem('ipfsApiUrl')
-    setIpfsApiUrl(resIpfsApiUrl ? resIpfsApiUrl : defaultIpfsApi)
-
-    const resIpfsGatewayUrl = await localStorage.getItem('ipfsGatewayUrl')
-    setIpfsGatewayURL(resIpfsGatewayUrl ? resIpfsGatewayUrl : defaultIpfsGateway)
-
-    const resRpcUrl = await localStorage.getItem('rpcUrl')
-    setRpcUrl(resRpcUrl ? resRpcUrl : defaultRpc)
-
-    const resSequoiaRpcUrl = await localStorage.getItem('sequoiaRpcUrl')
-    setSequoiaRpcUrl(resSequoiaRpcUrl ? resSequoiaRpcUrl : defaultSequoiaRpc)
+  function changeBaseUrl({ type, url }: ChangeOrAddUrlToListProps): void {
+    const value = normalizeUrl(url)
+    setSelected((current) => ({ ...current, [type]: value }))
+    write(SELECTED_KEYS[type], value)
   }
 
   function addUrlToList({ type, url }: ChangeOrAddUrlToListProps): void {
-    if (type === 'ipfsApi') {
-      const newApiList = ipfsApiList
-      newApiList.push(url)
-      setIpfsApiList(newApiList)
-      localStorage.setItem('ipfsApiList', JSON.stringify(newApiList))
+    const value = normalizeUrl(url)
+    if (!lists[type].includes(value)) {
+      const next = [...lists[type], value]
+      setLists((current) => ({ ...current, [type]: next }))
+      saveList(type, next)
     }
-
-    if (type === 'ipfsGateway') {
-      const newGatewayList = ipfsGatewayList
-      newGatewayList.push(url)
-      setIpfsGatewayList(newGatewayList)
-      localStorage.setItem('ipfsGatewayList', JSON.stringify(newGatewayList))
-    }
-
-    if (type === 'rpc') {
-      const newRpcList = rpcList
-      newRpcList.push(url)
-      setRpcList(newRpcList)
-      localStorage.setItem('rpcList', JSON.stringify(newRpcList))
-    }
-
-    if (type === 'sequoiaRpc') {
-      const newSequoiaRpcList = sequoiaRpcList
-      newSequoiaRpcList.push(url)
-      setSequoiaRpcList(newSequoiaRpcList)
-      localStorage.setItem('sequoiaRpcList', JSON.stringify(newSequoiaRpcList))
-    }
-
-    changeBaseUrl({ type, url })
+    changeBaseUrl({ type, url: value })
   }
 
-  function changeBaseUrl({ type, url }: ChangeOrAddUrlToListProps): void {
-    if (type === 'ipfsApi') setIpfsApiUrl(url)
-    if (type === 'ipfsGateway') setIpfsGatewayURL(url)
-    if (type === 'rpc') setRpcUrl(url)
-    if (type === 'sequoiaRpc') setSequoiaRpcUrl(url)
-  }
-
-  async function getSavedLanguage(): Promise<void> {
-    const response = await localStorage.getItem('language')
-    if (response) {
-      if (language !== response) changeLanguage(response)
-    }
+  function removeUrl({ type, url }: ChangeOrAddUrlToListProps): void {
+    if (OFFICIAL_URLS[type].includes(url)) return
+    const next = lists[type].filter((item) => item !== url)
+    setLists((current) => ({ ...current, [type]: next }))
+    saveList(type, next)
+    if (selected[type] === url) changeBaseUrl({ type, url: OFFICIAL_URLS[type][0] })
   }
 
   function handleChangeLanguage(lang: string): void {
     changeLanguage(lang)
-    localStorage.setItem('language', lang)
+    write('language', lang)
   }
 
   return (
     <SettingsContext.Provider
       value={{
-        ipfsGatewayURL,
-        ipfsApiList,
-        ipfsApiUrl,
-        ipfsGatewayList,
-        rpcList,
-        rpcUrl,
-        sequoiaRpcList,
-        sequoiaRpcUrl,
+        ipfsGatewayURL: selected.ipfsGateway,
+        ipfsApiUrl: selected.ipfsApi,
+        rpcUrl: selected.rpc,
+        ipfsGatewayList: lists.ipfsGateway,
+        ipfsApiList: lists.ipfsApi,
+        rpcList: lists.rpc,
         addUrlToList,
         changeBaseUrl,
+        removeUrl,
         handleChangeLanguage
       }}
     >

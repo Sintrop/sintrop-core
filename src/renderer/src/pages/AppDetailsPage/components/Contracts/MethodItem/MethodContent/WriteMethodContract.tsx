@@ -1,18 +1,17 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { JSX, useEffect, useState } from 'react'
 import { ContractListProps, MethodAbiProps } from '@renderer/types/contract'
-import { useWriteContract, useWaitForTransactionReceipt } from 'wagmi'
+import { useWaitForTransactionReceipt } from 'wagmi'
 import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
-import { useSwitchChain } from '@renderer/hooks/useChainSwitch'
+import { useWriteContract } from '@renderer/hooks/useSintropTransaction'
 
 interface Props {
   method: MethodAbiProps
   contract: ContractListProps
   args: string[]
+  value?: bigint
 }
 
-export function WriteMethodContract({ contract, method, args }: Props): JSX.Element {
-  const { switchChain } = useSwitchChain()
+export function WriteMethodContract({ contract, method, args, value }: Props): JSX.Element {
   const { writeContract, data: hash, isError, isPending, error } = useWriteContract()
   const {
     isLoading,
@@ -26,14 +25,12 @@ export function WriteMethodContract({ contract, method, args }: Props): JSX.Elem
   useEffect(() => {
     setDisplayLoadingTx(true)
 
-    switchChain()
-
     writeContract({
-      //@ts-ignore
       address: contract.address,
       abi: contract?.abi,
       functionName: method.name,
-      args
+      args,
+      value
     })
   }, [])
 

@@ -6,6 +6,16 @@ For an immediately usable, binary version of the Sintrop Core software, see http
 
 Sintrop core connects users to the Sintrop peer-to-peer network to check network data and interact with approved ImpactApplications.
 
+## Repository structure
+
+| Folder         | Content                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `src/`         | The Sintrop Core desktop app (Electron, React, wagmi).                                           |
+| `contracts/`   | Hardhat project with the source code, tests and deploy scripts of the network contracts.         |
+| `deployments/` | Every contract published on the network: address, ABI and the exact source code of each version. |
+
+The app reads addresses and ABIs from `deployments/`, so a new contract version only needs a new deployment folder. See [`deployments/README.md`](deployments/README.md) and [`contracts/README.md`](contracts/README.md).
+
 ## Project Setup
 
 ### Recommended IDE Setup

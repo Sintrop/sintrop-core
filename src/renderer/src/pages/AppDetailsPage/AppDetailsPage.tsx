@@ -1,177 +1,118 @@
 import { JSX, useState } from 'react'
-import { useChainId, useReadContract, useWaitForTransactionReceipt, useWriteContract } from 'wagmi'
-import { useParams } from 'react-router-dom'
-import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
-import { APP_STORE_ADDRESS, SEQUOIA_APP_STORE_ADDRESS } from '@renderer/variables'
-import { SEQUOIA_APP_STORE_ABI } from '@renderer/abis'
 import { useTranslation } from 'react-i18next'
-import { formatUnits } from 'viem'
-import { TransactionLoading } from '@renderer/components/TransactionLoading/TransactionLoading'
-import { AppProps } from '@renderer/types/app'
-import { Contracts } from './components/Contracts/Contracts'
-import { Icon } from '@renderer/components/Icon/Icon'
-import { useSwitchChain } from '@renderer/hooks/useChainSwitch'
+import { useParams } from 'react-router-dom'
+import { MdCode, MdOpenInNew, MdSearch } from 'react-icons/md'
+import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
+import { getApp } from '@renderer/data/apps'
+import { GasDistributorPanel } from './components/GasDistributorPanel'
+import { SinswapPanel } from './components/Sinswap/SinswapPanel'
+import { PeaceTreatyPanel } from './components/PeaceTreatyPanel'
+import { RcImpactPanel } from './components/RcImpactPanel'
+import { ContractItem } from './components/Contracts/ContractItem'
+
+/** Apps used inside Sintrop Core, by slug. */
+const PANELS: Record<string, () => JSX.Element> = {
+  'regeneration-credit': RcImpactPanel,
+  sinswap: SinswapPanel,
+  'humans-peace-treaty': PeaceTreatyPanel,
+  'sin-gas-distributor': GasDistributorPanel
+}
 
 export function AppDetailsPage(): JSX.Element {
-  const { t } = useTranslation()
-  const { appId } = useParams()
-  const chainId = useChainId()
+  const { t, i18n } = useTranslation()
+  const { slug } = useParams()
+  const app = getApp(slug)
+  const [search, setSearch] = useState('')
 
-  const addressToUse = chainId === 250225 ? APP_STORE_ADDRESS : SEQUOIA_APP_STORE_ADDRESS
-  const abiToUse = chainId === 250225 ? SEQUOIA_APP_STORE_ABI : SEQUOIA_APP_STORE_ABI
-  const {
-    data,
-    refetch,
-    isLoading: loadingApp
-  } = useReadContract({
-    address: addressToUse,
-    abi: abiToUse,
-    functionName: 'getImpactApp',
-    args: [appId]
-  })
-
-  const [displayLoadingTx, setDisplayLoadingTx] = useState(false)
-  const { switchChain, isSuccess: isSuccessSwitch } = useSwitchChain()
-  const { data: hash, writeContract, isPending, error, isError } = useWriteContract()
-  const {
-    isLoading,
-    isSuccess,
-    isError: isErrorTx,
-    error: errorTx
-  } = useWaitForTransactionReceipt({ hash })
-  const errorMessage = error ? error.message : errorTx ? errorTx.message : ''
-
-  async function handleVoteApp(type: 'up' | 'down'): Promise<void> {
-    setDisplayLoadingTx(true)
-
-    await switchChain()
-    if (!isSuccessSwitch) {
-      setDisplayLoadingTx(false)
-      return
-    }
-
-    writeContract({
-      address: addressToUse,
-      abi: abiToUse,
-      functionName: 'voteForImpactApp',
-      args: [appId, type === 'up' ? 1 : 2]
-    })
-  }
-
-  function impactAppVoted(): void {
-    setDisplayLoadingTx(false)
-    refetch()
-  }
-
-  function handleCopyLink(link: string): void {
-    navigator.clipboard.writeText(link)
-    alert(t('appDetails.linkCopiedToClipboard'))
-  }
-
-  const appData = data as AppProps
-  if (loadingApp) {
+  if (!app) {
     return (
-      <ScreenPage pageTitle={t('appDetails.title')}>
-        <div className="flex flex-col h-screen items-center justify-center">
-          <div className="w-30 h-30 bg-green-primary animate-spin" />
-        </div>
+      <ScreenPage pageTitle={t('appDetails.notFound')} showBack>
+        <p className="text-muted">{t('appDetails.notFoundDescription')}</p>
       </ScreenPage>
     )
   }
 
-  if (!appData) {
-    return (
-      <ScreenPage pageTitle={t('appDetails.title')}>
-        <div />
-      </ScreenPage>
-    )
-  }
-
-  const negativeVotes = parseInt(formatUnits(BigInt(appData.negativeVotes), 0))
-  const positiveVotes = parseInt(formatUnits(BigInt(appData.positiveVotes), 0))
-  const isImpactApp = positiveVotes > negativeVotes
+  const Panel = PANELS[app.slug]
+  const query = search.trim().toLowerCase()
+  const contracts = query
+    ? app.contracts.filter(
+        (contract) =>
+          contract.name.toLowerCase().includes(query) ||
+          contract.address.toLowerCase().includes(query)
+      )
+    : app.contracts
 
   return (
-    <ScreenPage pageTitle={t('appDetails.title')}>
-      <div className="flex gap-5 mt-5">
-        <img src={appData.icon} className="w-[200px] h-[200px] rounded-2xl object-cover" />
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-5">
-            <h1 className="font-bold text-white text-4xl">
-              #{appId} - {appData.name}
-            </h1>
-
-            {isImpactApp && (
-              <div className="flex items-center gap-2 p-2 rounded-2xl bg-card-2">
-                <Icon name="verifiedFill" size={30} color="#13ED37" />
-                <p className="text-white text-center">{t('appDetails.impactApp')}</p>
-              </div>
-            )}
-          </div>
-          <p className="text-white">{appData.description}</p>
-          <p className="text-gray-400">{appData.publisher}</p>
-
-          <div className="flex gap-5 mt-3 items-center">
-            <button
-              className="w-[150px] h-18 rounded-2xl flex flex-col items-center justify-center bg-red-400 hover:cursor-pointer"
-              onClick={() => handleVoteApp('down')}
-            >
-              <p className="font-bold text-white text-xl">{negativeVotes}</p>
-              <p className="text-white text-sm">{t('appDetails.votesDown')}</p>
-              <p className="text-gray-200 text-xs">{t('appDetails.clickToVote')}</p>
-            </button>
-
-            <button
-              className="w-[150px] h-18 rounded-2xl flex flex-col items-center justify-center bg-green-500 hover:cursor-pointer"
-              onClick={() => handleVoteApp('up')}
-            >
-              <p className="font-bold text-white text-xl">{positiveVotes}</p>
-              <p className="text-white">{t('appDetails.votesUp')}</p>
-              <p className="text-gray-200 text-xs">{t('appDetails.clickToVote')}</p>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col">
-        <div className="flex items-center gap-1">
-          <p className="text-white">{t('appDetails.repositoryURL')}:</p>
-          <p
-            className="text-blue-500 underline hover:cursor-pointer"
-            onClick={() => handleCopyLink(appData.repositoryUrl)}
-          >
-            {appData?.repositoryUrl}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <p className="text-white">{t('appDetails.externalLink')}:</p>
-          <p
-            className="text-blue-500 underline hover:cursor-pointer"
-            onClick={() => handleCopyLink(appData.externalLink)}
-          >
-            {appData?.externalLink}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <p className="text-gray-300 text-sm">{t('appDetails.contracts')}</p>
-        <Contracts contracts={appData.contractAddresses} appId={parseInt(appId as string)} />
-      </div>
-
-      {displayLoadingTx && (
-        <TransactionLoading
-          errorMessage={errorMessage}
-          close={() => setDisplayLoadingTx(false)}
-          ok={impactAppVoted}
-          isError={isError || isErrorTx}
-          isPending={isPending}
-          isSuccess={isSuccess}
-          loading={isLoading}
-          transactionHash={hash}
+    <ScreenPage pageTitle={app.name} showBack>
+      <section className="flex gap-6 p-6 rounded-2xl bg-card-1 border border-border">
+        <img
+          src={app.icon}
+          alt=""
+          className="w-24 h-24 rounded-2xl object-cover bg-card-2 shrink-0"
         />
-      )}
+
+        <div className="flex flex-col gap-4">
+          <p className="text-gray-200">
+            {i18n.language === 'pt' ? app.description.pt : app.description.en}
+          </p>
+
+          <div className="flex flex-wrap gap-3">
+            {app.website && <LinkButton href={app.website} label={t('appDetails.website')} />}
+            <LinkButton href={app.repository} label={t('appDetails.repository')} code />
+          </div>
+        </div>
+      </section>
+
+      {Panel && <Panel />}
+
+      <section className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-white font-bold text-xl">
+            {t('appDetails.contracts')}{' '}
+            <span className="text-muted font-normal">({app.contracts.length})</span>
+          </h2>
+
+          {app.contracts.length > 5 && (
+            <div className="flex items-center gap-2 h-10 w-[320px] px-3 rounded-xl bg-card-1 border border-border">
+              <MdSearch className="text-muted" size={18} />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('appDetails.searchContract')}
+                className="flex-1 bg-transparent text-white text-sm outline-none placeholder:text-muted"
+              />
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-3">
+          {contracts.map((contract) => (
+            <ContractItem key={contract.address} contract={contract} />
+          ))}
+        </div>
+      </section>
     </ScreenPage>
+  )
+}
+
+function LinkButton({
+  href,
+  label,
+  code
+}: {
+  href: string
+  label: string
+  code?: boolean
+}): JSX.Element {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="flex items-center gap-2 h-9 px-4 rounded-xl bg-card-2 border border-border text-sm text-white font-semibold hover:border-accent/40"
+    >
+      {code ? <MdCode size={18} /> : <MdOpenInNew size={16} />}
+      {label}
+    </a>
   )
 }

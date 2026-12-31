@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ReadMethodContract } from './ReadMethodContract'
 import { HasArgsToCall } from './HasArgsToCall'
 import { WriteMethodContract } from './WriteMethodContract'
+import { parseAmount } from '@renderer/sinswap/hooks'
 
 interface Props {
   method: MethodAbiProps
@@ -18,13 +19,16 @@ export function MethodContent({ method, contract }: Props): JSX.Element {
   const [showReadContract, setShowReadContract] = useState(false)
   const [showWriteContract, setShowWriteContract] = useState(false)
   const [inputArgs, setInputArgs] = useState<string[]>([])
+  const [value, setValue] = useState('')
+  const payable = method.stateMutability === 'payable'
+  const amount = payable ? parseAmount(value, 18) : undefined
 
   useEffect(() => {
     setDataMethod()
   }, [])
 
   function setDataMethod(): void {
-    setMethodType(method?.stateMutability === 'view' ? 'view' : 'function')
+    setMethodType(['view', 'pure'].includes(method?.stateMutability) ? 'view' : 'function')
     setHasArgsToCall(method.inputs.length > 0 ? true : false)
     setArgsToCall(method.inputs)
   }
@@ -47,7 +51,7 @@ export function MethodContent({ method, contract }: Props): JSX.Element {
 
   if (methodType === 'view') {
     return (
-      <div className="flex flex-col mt-2 pt-3 border-t border-gray-600">
+      <div className="flex flex-col mt-2 pt-3 border-t border-border">
         {method.comments && (
           <>
             {method.comments.length > 0 && (
@@ -69,7 +73,7 @@ export function MethodContent({ method, contract }: Props): JSX.Element {
           <ReadMethodContract args={inputArgs} contract={contract} method={method} />
         )}
         <button
-          className="w-fit py-1 text-[#3B82F6] underline font-semibold mt-2 hover:cursor-pointer"
+          className="w-fit px-4 h-8 rounded-lg bg-green-primary hover:bg-green-hover text-white text-sm font-semibold mt-3 hover:cursor-pointer"
           onClick={handleReadContract}
         >
           {t('getInfo')}
@@ -79,7 +83,7 @@ export function MethodContent({ method, contract }: Props): JSX.Element {
   }
 
   return (
-    <div className="flex flex-col mt-2 pt-3 border-t border-gray-600">
+    <div className="flex flex-col mt-2 pt-3 border-t border-border">
       {method.comments && (
         <>
           {method.comments.length > 0 && (
@@ -95,12 +99,29 @@ export function MethodContent({ method, contract }: Props): JSX.Element {
       )}
       {hasArgsToCall && <HasArgsToCall args={argsToCall} setInputArgsToCall={setInputArgs} />}
 
+      {payable && (
+        <label className="flex flex-col gap-1 text-white text-sm">
+          {t('appDetails.valueToSend')}
+          <input
+            value={value}
+            onChange={(e) => {
+              setShowWriteContract(false)
+              setValue(e.target.value)
+            }}
+            placeholder="0"
+            inputMode="decimal"
+            className="w-full rounded-lg px-3 bg-card-3 text-white h-10"
+          />
+        </label>
+      )}
+
       {showWriteContract && (
-        <WriteMethodContract args={inputArgs} contract={contract} method={method} />
+        <WriteMethodContract args={inputArgs} contract={contract} method={method} value={amount} />
       )}
 
       <button
-        className="w-fit py-1 text-[#3B82F6] underline font-semibold mt-2 hover:cursor-pointer"
+        className="w-fit px-4 h-8 rounded-lg bg-green-primary hover:bg-green-hover text-white text-sm font-semibold mt-3 hover:cursor-pointer disabled:opacity-40 disabled:cursor-default"
+        disabled={value.trim() !== '' && !amount}
         onClick={handleWriteContract}
       >
         {t('write')}

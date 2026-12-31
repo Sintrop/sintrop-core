@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "regeneration-credit",
+    "name": "Regeneration Credit",
+    "description": {
+      "en": "A peer-to-peer Nature regeneration system: regenerators, inspectors and the community certify the impact of regeneration areas.",
+      "pt": "Um sistema pessoa a pessoa de regeneração da Natureza: regeneradores, inspetores e a comunidade certificam o impacto das áreas em regeneração."
+    },
+    "icon": "https://ipfs.sintrop.com/ipfs/QmRNrVzWETK1xvEFxKC6b1z3uNUsMhSu6VWv91A9cADnqF",
+    "website": "https://regenerationcredit.org",
+    "repository": "https://github.com/Sintrop/regeneration-credit",
+    "deployments": ["RegenerationCredit/v2"]
+  },
+  {
+    "slug": "regeneration-credit-market",
+    "name": "Regeneration Credit Market",
+    "description": {
+      "en": "Peer-to-peer offers of Regeneration Credits, without custody: the seller confirms the sale and transfers the tokens to the buyer.",
+      "pt": "Ofertas pessoa a pessoa de Créditos de Regeneração, sem custódia: o vendedor confirma a venda e transfere os tokens ao comprador."
+    },
+    "icon": "https://ipfs.sintrop.com/ipfs/QmRNrVzWETK1xvEFxKC6b1z3uNUsMhSu6VWv91A9cADnqF",
+    "website": "https://regenerationcredit.org",
+    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
+    "deployments": ["RegenerationCreditMarket/v1"]
+  },
+  {
+    "slug": "sinswap",
+    "name": "Sinswap",
+    "description": {
+      "en": "Swap SIN and RC straight from your wallet, in liquidity pools open to anyone. Uniswap v2 contracts, with no administrator and no protocol fee.",
+      "pt": "Troque SIN e RC direto pela sua carteira, em pools de liquidez abertas a qualquer pessoa. Contratos da Uniswap v2, sem administrador e sem taxa de protocolo."
+    },
+    "icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%230f2a1d'/%3E%3Cpath d='M24 38h40M53 26l12 12-12 12' fill='none' stroke='%233cc77a' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M72 60H32M43 48L31 60l12 12' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+    "website": null,
+    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
+    "deployments": ["UniswapV2Router02/v1", "UniswapV2Factory/v1", "WSIN/v1"]
+  },
+  {
+    "slug": "humans-peace-treaty",
+    "name": "Humans Peace Treaty",
+    "description": {
+      "en": "Enough violence. Enough war. Sign this pledge if you agree with the Humans Peace Treaty and demand commitment to peace from others.",
+      "pt": "Chega de violência. Chega de guerra. Assine este compromisso se você concorda com o Tratado de Paz dos Humanos e cobre o compromisso com a paz dos outros."
+    },
+    "icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' width='512' height='512'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='1' y2='1'%3E %3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23sky)'/%3E%3Cg transform='translate(-20 28)'%3E %3Cpath d='M250 286 C252 222 262 170 248 102 C298 136 332 196 330 268 Z' fill='%23ffffff' opacity='0.7'/%3E %3Cpath fill='%23ffffff' d='M172 310 L88 288 L116 322 L94 362 L176 330   C214 352 292 356 332 322 C356 302 376 284 382 264 L418 256 L382 244   C380 224 364 210 346 211 C324 212 312 230 316 250   C296 272 240 282 200 292 C186 296 178 302 172 310 Z'/%3E %3Cpath fill='%23ffffff' d='M212 296 C200 236 170 176 116 116   C170 126 222 150 258 190 Q248 206 272 214 Q262 232 288 238 Q280 258 304 270 Z'/%3E %3Ccircle cx='354' cy='236' r='6' fill='%231e3a8a'/%3E%3Cg transform='translate(410 258) scale(1.3) translate(-410 -258)'%3E%3Cpath d='M410 258 C432 278 446 304 452 342' stroke='%233f6212' stroke-width='8' fill='none' stroke-linecap='round'/%3E%3Cpath d='M409.1 277.6 Q434.9 293.0 462.9 282.4 Q437.1 267.0 409.1 277.6Z' fill='%23a3e635'/%3E%3Cpath d='M447.3 277.4 Q439.2 306.3 456.7 330.6 Q464.8 301.7 447.3 277.4Z' fill='%2365a30d'/%3E%3Cpath d='M411.3 328.6 Q439.1 328.9 456.7 307.4 Q428.9 307.1 411.3 328.6Z' fill='%2384cc16'/%3E%3Cpath d='M448.8 317.2 Q452.2 342.9 475.2 354.8 Q471.8 329.1 448.8 317.2Z' fill='%2365a30d'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E",
+    "website": null,
+    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
+    "deployments": ["HumansPeaceTreaty/v2"]
+  },
+  {
+    "slug": "sin-gas-distributor",
+    "name": "SIN Gas Distributor",
+    "description": {
+      "en": "The first gas for new wallets: any empty wallet can ask once for a small amount of SIN, enough for its first transactions. Funded by donations, with no owner.",
+      "pt": "O primeiro gás para carteiras novas: qualquer carteira vazia pode pedir uma vez uma pequena quantia de SIN, suficiente para as primeiras transações. Mantido por doações, sem dono."
+    },
+    "icon": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 96 96%22%3E%3Crect width=%2296%22 height=%2296%22 fill=%22%230f2a1d%22/%3E%3Cpath d=%22M48 16c12 16 22 27 22 40a22 22 0 0 1-44 0c0-13 10-24 22-40z%22 fill=%22%233cc77a%22/%3E%3Cpath d=%22M38 57a10 10 0 0 0 10 10%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E",
+    "website": null,
+    "repository": "https://github.com/Sintrop/sintrop-core/tree/main/contracts",
+    "deployments": ["SinGasDistributor/v1"]
+  }
+]

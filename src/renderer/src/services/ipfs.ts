@@ -1,5 +1,3 @@
-import axios from 'axios'
-
 interface UploadToIpfsProps {
   file: Blob
   ipfsApiUrl: string
@@ -10,24 +8,21 @@ interface ReturnUploadToIpfsProps {
   hash: string
 }
 
+/** Adds a file through the main process, which can reach the IPFS API (see src/main/ipfs.ts). */
 export async function uploadToIpfs(props: UploadToIpfsProps): Promise<ReturnUploadToIpfsProps> {
   const { file, ipfsApiUrl } = props
 
   try {
-    const response = await axios.postForm(`${ipfsApiUrl}/api/v0/add?pin=true`, {
-      file
+    const text = await window.api.ipfsAdd({
+      apiUrl: ipfsApiUrl,
+      data: new Uint8Array(await file.arrayBuffer()),
+      query: 'pin=true'
     })
-
-    return {
-      success: true,
-      hash: response.data.Hash
-    }
+    const lines = text.trim().split('\n')
+    return { success: true, hash: (JSON.parse(lines[lines.length - 1]) as { Hash: string }).Hash }
   } catch (e) {
     console.log(e)
-    return {
-      success: false,
-      hash: ''
-    }
+    return { success: false, hash: '' }
   }
 }
 

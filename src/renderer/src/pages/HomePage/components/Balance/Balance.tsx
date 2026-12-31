@@ -11,12 +11,8 @@ export function Balance(): JSX.Element {
   const { t } = useTranslation()
   const [viewBalance, setViewBalance] = useState(false)
   const [lastUpdate, setLastUpdate] = useState(new Date())
-  const { address, isDisconnected } = useAccount()
-  const { data, refetch, isLoading } = useBalance({ address })
-
-  function toggleViewBalance(): void {
-    setViewBalance((value) => !value)
-  }
+  const { address, isConnected } = useAccount()
+  const { data, refetch, isFetching } = useBalance({ address })
 
   const balance = data ? parseFloat(data.formatted) : 0
 
@@ -26,58 +22,44 @@ export function Balance(): JSX.Element {
   }
 
   return (
-    <div>
-      <div className="flex flex-col w-[400px] rounded-2xl p-5 bg-card-2 relative">
-        <p className="text-gray-300 text-sm">{t('overview.balance')}</p>
+    <div className="flex flex-col p-6 rounded-2xl bg-card-1 border border-border">
+      <p className="text-muted text-sm">{t('overview.balance')}</p>
 
-        <div className="flex items-center gap-2 my-5">
-          <img src={ImageCoin} className="w-10 h-10 object-contain" />
-          <p className="font-bold text-white text-xl">SIN</p>
-        </div>
+      {isConnected ? (
+        <>
+          <div className="flex items-center gap-3 mt-5">
+            <img src={ImageCoin} className="w-10 h-10 object-contain" />
+            <p className="font-bold text-white text-3xl">
+              {viewBalance
+                ? Intl.NumberFormat('pt-BR', { maximumFractionDigits: 5 }).format(balance)
+                : '••••••'}
+            </p>
+            <p className="text-muted font-semibold mt-2">SIN</p>
 
-        <div className="flex items-center gap-5">
-          <p className="font-bold text-white text-lg">
-            {viewBalance ? (
-              <>
-                {balance &&
-                  Intl.NumberFormat('pt-BR', { maximumFractionDigits: 5 }).format(balance)}
-              </>
-            ) : (
-              '**********'
-            )}
-          </p>
+            <button
+              onClick={() => setViewBalance((value) => !value)}
+              className="ml-2 text-gray-300 hover:text-white hover:cursor-pointer"
+            >
+              {viewBalance ? <FaRegEye size={20} /> : <FaEyeSlash size={20} />}
+            </button>
+          </div>
 
-          <button onClick={toggleViewBalance} className="hover:cursor-pointer">
-            {viewBalance ? (
-              <FaRegEye color="white" size={25} />
-            ) : (
-              <FaEyeSlash color="white" size={25} />
-            )}
-          </button>
-        </div>
-
-        <div className="flex w-full justify-end items-center gap-3">
-          <p className="text-gray-300 text-xs">
+          <div className="flex items-center justify-end gap-2 mt-auto pt-6 text-xs text-muted">
             {t('overview.lastUpdate')}:{' '}
             {isToday(lastUpdate) ? t('today') : format(lastUpdate, 'dd/MM/yyyy')}{' '}
-            {format(lastUpdate, 'kk:mm')}
-          </p>
-
-          <button
-            className="flex hover:cursor-pointer disabled:cursor-default"
-            onClick={handleRefreshBalance}
-            disabled={isLoading}
-          >
-            <MdRefresh color="white" size={25} className={`${isLoading && 'animate-spin'}`} />
-          </button>
-        </div>
-
-        {isDisconnected && (
-          <p className="font-semibold text-white absolute top-3 right-3">
-            {t('overview.youAreNotConnected')}!
-          </p>
-        )}
-      </div>
+            {format(lastUpdate, 'HH:mm')}
+            <button
+              className="text-gray-300 hover:text-white hover:cursor-pointer disabled:cursor-default"
+              onClick={handleRefreshBalance}
+              disabled={isFetching}
+            >
+              <MdRefresh size={20} className={isFetching ? 'animate-spin' : ''} />
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="text-white mt-5">{t('overview.connectToSeeBalance')}</p>
+      )}
     </div>
   )
 }

@@ -5,3 +5,6 @@ out
 .eslintcache
 *.log*
 .env
+
+# local contract deployments
+deployments/localhost

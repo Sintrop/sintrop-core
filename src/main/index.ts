@@ -1,15 +1,23 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, dialog, session } from 'electron'
+import {
+  pickOneKeyBluetoothDevice,
+  setupHardwareWalletPermissions
+} from '@sintrop/hardware-wallet/electron'
+import { compileSolidity, CompileRequest, DeploymentFiles, writeDeployment } from './compiler'
+import { ipfsAdd, IpfsAddRequest, ipfsVersion } from './ipfs'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 //@ts-ignore
-import icon from '../../resources/icon.png'
+import icon from '../../resources/icon.png?asset'
 
 function createWindow(): void {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
-    width: 900,
-    height: 670,
+    width: 1280,
+    height: 820,
+    minWidth: 1024,
+    minHeight: 680,
     show: false,
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),
@@ -28,6 +36,24 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
+  // Chromium's Bluetooth scan has no picker in Electron: take the OneKey it finds, or keep scanning.
+  let bluetoothScan: ReturnType<typeof setTimeout> | undefined
+  mainWindow.webContents.on('select-bluetooth-device', (event, devices, callback) => {
+    event.preventDefault()
+    const deviceId = pickOneKeyBluetoothDevice(devices)
+    if (deviceId) {
+      clearTimeout(bluetoothScan)
+      bluetoothScan = undefined
+      callback(deviceId)
+    } else if (!bluetoothScan) {
+      // give up after 30 s, so the request does not hang when no OneKey is near
+      bluetoothScan = setTimeout(() => {
+        bluetoothScan = undefined
+        callback('')
+      }, 30_000)
+    }
+  })
+
   // HMR for renderer base on electron-vite cli.
   // Load the remote URL for development or the local html file for production.
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
@@ -41,8 +67,12 @@ function createWindow(): void {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
-  // Set app user model id for windows
-  electronApp.setAppUserModelId('com.electron')
+  // Same id as the appId of the installer, so Windows shows the app icon in the taskbar.
+  // The Microsoft Store package brings its own id.
+  if (!process.windowsStore) electronApp.setAppUserModelId('com.sintropcore')
+
+  // In development macOS shows the Electron icon; the packaged app uses build/icon.icns.
+  if (is.dev) app.dock?.setIcon(icon)
 
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
@@ -51,8 +81,27 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
+  const appOrigins = ['file://']
+  if (is.dev && process.env['ELECTRON_RENDERER_URL'])
+    appOrigins.push(new URL(process.env['ELECTRON_RENDERER_URL']).origin)
+  setupHardwareWalletPermissions(session.defaultSession, { appOrigins })
+
+  ipcMain.handle('solidity:compile', (_, request: CompileRequest) => compileSolidity(request))
+  ipcMain.handle('ipfs:add', (_, request: IpfsAddRequest) => ipfsAdd(request))
+  ipcMain.handle('ipfs:version', (_, apiUrl: string) => ipfsVersion(apiUrl))
+
+  ipcMain.handle('deployment:save', async (event, files: Omit<DeploymentFiles, 'folder'>) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const options = {
+      title: 'deployments/mainnet',
+      properties: ['openDirectory', 'createDirectory'] as const
+    }
+    const result = window
+      ? await dialog.showOpenDialog(window, { ...options, properties: [...options.properties] })
+      : await dialog.showOpenDialog({ ...options, properties: [...options.properties] })
+    if (result.canceled || !result.filePaths[0]) return null
+    return writeDeployment({ ...files, folder: result.filePaths[0] })
+  })
 
   createWindow()
 

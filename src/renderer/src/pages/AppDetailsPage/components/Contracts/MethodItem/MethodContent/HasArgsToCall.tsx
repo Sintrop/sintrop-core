@@ -151,7 +151,7 @@ function ArgItem({ arg, onChange, argsInput }: ArgItemProps): JSX.Element {
             <div className="flex flex-col gap-5">
               {argsTuppleDisplay.map((item, index) => (
                 <div
-                  className="flex flex-col gap-3 bg-container-secondary rounded-2xl p-3"
+                  className="flex flex-col gap-3 bg-bg border border-border rounded-2xl p-3"
                   key={index}
                 >
                   <p className="text-xs text-gray-300">
@@ -179,7 +179,7 @@ function ArgItem({ arg, onChange, argsInput }: ArgItemProps): JSX.Element {
     <input
       value={value}
       className="w-full rounded-lg px-3 bg-card-3 text-white h-10"
-      placeholder="typeHere"
+      placeholder={t('typeHere')}
       onChange={onChangeInput}
     />
   )
@@ -236,7 +236,7 @@ function ArgTuppleItem({ components, addArgsTupple }: ArgTuppleItemProps): JSX.E
       <div className="flex justify-end">
         <button
           onClick={handleAddParameters}
-          className="px-10 w-fit h-10 rounded-2xl bg-green-btn font-semibold text-white hover:cursor-pointer"
+          className="px-10 w-fit h-10 rounded-2xl bg-green-primary hover:bg-green-hover font-semibold text-white hover:cursor-pointer"
         >
           {t('addParameters')}
         </button>
@@ -255,6 +255,7 @@ interface ComponentTuppleProps {
   onChange: ({ component, value }: OnChangeComponentProps) => void
 }
 function ComponentTupple({ field, onChange }: ComponentTuppleProps): JSX.Element {
+  const { t } = useTranslation()
   const [value, setValue] = useState('')
 
   function onChangeInput(e: ChangeEvent<HTMLInputElement>): void {
@@ -271,7 +272,7 @@ function ComponentTupple({ field, onChange }: ComponentTuppleProps): JSX.Element
       <input
         value={value}
         className="w-full rounded-lg px-3 bg-card-3 text-white h-10"
-        placeholder="typeHere"
+        placeholder={t('typeHere')}
         onChange={onChangeInput}
       />
     </div>

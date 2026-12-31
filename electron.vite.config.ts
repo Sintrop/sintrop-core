@@ -7,7 +7,8 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin()]
+    // bundled, so only the Electron rules of the hardware wallet module end up in the main process
+    plugins: [externalizeDepsPlugin({ exclude: ['@sintrop/hardware-wallet'] })]
   },
   preload: {
     plugins: [externalizeDepsPlugin()]
