@@ -8,7 +8,6 @@ import {
   allowance,
   balanceOf,
   deadline,
-  erc20Abi,
   getPool,
   isSin,
   pairAbi,
@@ -18,7 +17,14 @@ import {
   withSlippage
 } from '@renderer/sinswap/sinswap'
 import { input, primary, TokenSelect } from './shared'
-import { parseAmount, toInput, useFormat, useTx } from '@renderer/sinswap/hooks'
+import {
+  approveStep,
+  keepAcrossBlocks,
+  parseAmount,
+  toInput,
+  useFormat,
+  useTx
+} from '@renderer/sinswap/hooks'
 import { openWalletChooser } from '@renderer/wallet/chooserStore'
 
 const SLIPPAGE = 0.01
@@ -40,7 +46,6 @@ export function LiquidityCard({
   const [valueA, setValueA] = useState('')
   const [valueB, setValueB] = useState('')
   const [percent, setPercent] = useState(0)
-  const approval = useTx()
   const tx = useTx(() => {
     setValueA('')
     setValueB('')
@@ -52,7 +57,7 @@ export function LiquidityCard({
     queryKey: ['sinswap', 'pool', tokenA.address, tokenB.address, block],
     queryFn: () => getPool(tokenA, tokenB),
     enabled: !samePair,
-    placeholderData: (previous) => previous
+    placeholderData: keepAcrossBlocks(['sinswap', 'pool', tokenA.address, tokenB.address, block])
   })
   const hasReserves = !!pool.data && pool.data.reserveA > 0n
   const position = useQuery({
@@ -69,7 +74,8 @@ export function LiquidityCard({
       ])) as bigint[]
       return { lp, lpAllowance }
     },
-    enabled: !!address && !!pool.data
+    enabled: !!address && !!pool.data,
+    placeholderData: keepAcrossBlocks(['sinswap', 'position', address, pool.data?.pair, block])
   })
   const wallet = useQuery({
     queryKey: ['sinswap', 'liquidityWallet', address, tokenA.address, tokenB.address, block],
@@ -83,7 +89,15 @@ export function LiquidityCard({
         ? 0n
         : await allowance(tokenB.address, address!, sinswap!.router.address)
     }),
-    enabled: !!address && !samePair
+    enabled: !!address && !samePair,
+    placeholderData: keepAcrossBlocks([
+      'sinswap',
+      'liquidityWallet',
+      address,
+      tokenA.address,
+      tokenB.address,
+      block
+    ])
   })
 
   const amountA = parseAmount(valueA, tokenA.decimals)
@@ -117,74 +131,86 @@ export function LiquidityCard({
   const approveA = !isSin(tokenA) && !!amountA && (wallet.data?.allowanceA ?? 0n) < amountA
   const approveB = !isSin(tokenB) && !!amountB && (wallet.data?.allowanceB ?? 0n) < amountB
 
+  const approveLp = removeLp > 0n && (position.data?.lpAllowance ?? 0n) < removeLp
+  const approvals = Number(approveA) + Number(approveB)
+
   function add(): void {
     if (!amountA || !amountB || !address || !sinswap) return
-    const { address: router, abi } = sinswap.router
     // a new pool takes the amounts as they are: they set its price
     const minA = hasReserves ? withSlippage(amountA, SLIPPAGE) : amountA
     const minB = hasReserves ? withSlippage(amountB, SLIPPAGE) : amountB
-    if (isSin(tokenA))
-      tx.write(
-        router,
-        abi,
-        'addLiquidityETH',
-        [tokenB.address, amountB, minB, minA, address, deadline()],
-        amountA
-      )
-    else if (isSin(tokenB))
-      tx.write(
-        router,
-        abi,
-        'addLiquidityETH',
-        [tokenA.address, amountA, minA, minB, address, deadline()],
-        amountB
-      )
-    else
-      tx.write(router, abi, 'addLiquidity', [
-        tokenA.address,
-        tokenB.address,
-        amountA,
-        amountB,
-        minA,
-        minB,
-        address,
-        deadline()
-      ])
+    const step = { ...sinswap.router, label: t('sinswap.addLiquidity') }
+    tx.run([
+      ...(approveA
+        ? [approveStep(t('sinswap.approve', { token: tokenA.symbol }), tokenA.address, amountA)]
+        : []),
+      ...(approveB
+        ? [approveStep(t('sinswap.approve', { token: tokenB.symbol }), tokenB.address, amountB)]
+        : []),
+      isSin(tokenA)
+        ? {
+            ...step,
+            functionName: 'addLiquidityETH',
+            args: () => [tokenB.address, amountB, minB, minA, address, deadline()],
+            value: amountA
+          }
+        : isSin(tokenB)
+          ? {
+              ...step,
+              functionName: 'addLiquidityETH',
+              args: () => [tokenA.address, amountA, minA, minB, address, deadline()],
+              value: amountB
+            }
+          : {
+              ...step,
+              functionName: 'addLiquidity',
+              args: () => [
+                tokenA.address,
+                tokenB.address,
+                amountA,
+                amountB,
+                minA,
+                minB,
+                address,
+                deadline()
+              ]
+            }
+    ])
   }
 
   function remove(): void {
-    if (!removeLp || !address || !sinswap) return
-    const { address: router, abi } = sinswap.router
+    if (!removeLp || !address || !sinswap || !pool.data) return
     const minA = withSlippage(outA, SLIPPAGE)
     const minB = withSlippage(outB, SLIPPAGE)
-    if (isSin(tokenA))
-      tx.write(router, abi, 'removeLiquidityETH', [
-        tokenB.address,
-        removeLp,
-        minB,
-        minA,
-        address,
-        deadline()
-      ])
-    else if (isSin(tokenB))
-      tx.write(router, abi, 'removeLiquidityETH', [
-        tokenA.address,
-        removeLp,
-        minA,
-        minB,
-        address,
-        deadline()
-      ])
-    else
-      tx.write(router, abi, 'removeLiquidity', [
-        tokenA.address,
-        tokenB.address,
-        removeLp,
-        minA,
-        minB,
-        address,
-        deadline()
-      ])
+    const step = { ...sinswap.router, label: t('sinswap.removeLiquidity') }
+    tx.run([
+      ...(approveLp ? [approveStep(t('sinswap.approveLp'), pool.data.pair, removeLp)] : []),
+      isSin(tokenA)
+        ? {
+            ...step,
+            functionName: 'removeLiquidityETH',
+            args: () => [tokenB.address, removeLp, minB, minA, address, deadline()]
+          }
+        : isSin(tokenB)
+          ? {
+              ...step,
+              functionName: 'removeLiquidityETH',
+              args: () => [tokenA.address, removeLp, minA, minB, address, deadline()]
+            }
+          : {
+              ...step,
+              functionName: 'removeLiquidity',
+              args: () => [
+                tokenA.address,
+                tokenB.address,
+                removeLp,
+                minA,
+                minB,
+                address,
+                deadline()
+              ]
+            }
+    ])
   }
 
   const amountRow = (
@@ -225,45 +251,28 @@ export function LiquidityCard({
         <p className="text-white font-bold">{t('sinswap.addLiquidity')}</p>
         {amountRow(tokenA, valueA, changeA, wallet.data?.balanceA)}
         {amountRow(tokenB, valueB, changeB, wallet.data?.balanceB)}
-        {!samePair && pool.isFetched && !hasReserves && (
+        {!samePair && pool.data !== undefined && !hasReserves && (
           <p className="flex gap-2 p-3 rounded-xl bg-amber-400/10 border border-amber-400/30 text-sm text-amber-100">
             <MdWarningAmber size={18} className="text-amber-300 shrink-0" />
             {t('sinswap.firstProvider', { a: tokenA.symbol, b: tokenB.symbol })}
           </p>
         )}
         <p className="text-xs text-muted">{t('sinswap.liquidityHint')}</p>
+        {approvals > 0 && !insufficientA && !insufficientB && amountA && amountB && (
+          <p className="text-sm text-gray-200">
+            {t('sinswap.confirmations', { count: approvals + 1 })}
+          </p>
+        )}
         {!isConnected ? (
           <button className={primary} onClick={() => openWalletChooser()}>
             {t('header.connectWallet')}
           </button>
-        ) : approveA ? (
-          <button
-            className={primary}
-            onClick={() =>
-              approval.write(tokenA.address, erc20Abi, 'approve', [
-                sinswap!.router.address,
-                amountA
-              ])
-            }
-          >
-            {t('sinswap.approve', { token: tokenA.symbol })}
-          </button>
-        ) : approveB ? (
-          <button
-            className={primary}
-            onClick={() =>
-              approval.write(tokenB.address, erc20Abi, 'approve', [
-                sinswap!.router.address,
-                amountB
-              ])
-            }
-          >
-            {t('sinswap.approve', { token: tokenB.symbol })}
-          </button>
         ) : (
           <button
             className={primary}
-            disabled={samePair || !amountA || !amountB || insufficientA || insufficientB}
+            disabled={
+              samePair || !amountA || !amountB || !wallet.data || insufficientA || insufficientB
+            }
             onClick={add}
           >
             {insufficientA || insufficientB
@@ -322,28 +331,16 @@ export function LiquidityCard({
                 })}
               </p>
             )}
-            {percent > 0 && (position.data?.lpAllowance ?? 0n) < removeLp ? (
-              <button
-                className={primary}
-                onClick={() =>
-                  approval.write(pool.data!.pair, erc20Abi, 'approve', [
-                    sinswap!.router.address,
-                    removeLp
-                  ])
-                }
-              >
-                {t('sinswap.approveLp')}
-              </button>
-            ) : (
-              <button className={primary} disabled={percent === 0} onClick={remove}>
-                {t('sinswap.removeLiquidity')}
-              </button>
+            {approveLp && (
+              <p className="text-sm text-gray-200">{t('sinswap.confirmations', { count: 2 })}</p>
             )}
+            <button className={primary} disabled={removeLp === 0n} onClick={remove}>
+              {t('sinswap.removeLiquidity')}
+            </button>
           </>
         )}
       </div>
       {tx.loading}
-      {approval.loading}
     </div>
   )
 }

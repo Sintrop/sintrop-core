@@ -59,8 +59,7 @@
     "code": "Code",
     "loadingCode": "Loading the code...",
     "sourceOnGithub": "View on GitHub",
-    "valueToSend": "Value to send (SIN)",
-    "open": "Open app"
+    "valueToSend": "Value to send (SIN)"
   },
   "network": {
     "currentBlock": "Current block",
@@ -117,7 +116,8 @@
     "nonceGapTitle": "Transaction waiting in the queue",
     "nonceGapText": "The wallet sent this transaction with number {{sent}}, but the network expects number {{expected}} from this account. This happens when the history kept in the wallet differs from the network.",
     "nonceGapFix": "In MetaMask on your phone, open Settings > Advanced and tap Reset account. This only clears the activity history of the wallet. Your balance and keys do not change.",
-    "nonceGapQueue": "This transaction stays in the queue and may be executed once the previous numbers are used. Do not repeat a payment without checking."
+    "nonceGapQueue": "This transaction stays in the queue and may be executed once the previous numbers are used. Do not repeat a payment without checking.",
+    "step": "Step {{current}} of {{total}}: {{label}}"
   },
   "settings": "Settings",
   "today": "today",
@@ -382,7 +382,6 @@
     "uploadSources": "Send the source code to IPFS"
   },
   "sinswap": {
-    "subtitle": "Swap SIN and RC straight from your wallet, in liquidity pools open to anyone.",
     "notDeployed": "Sinswap has not been published on the Sintrop network yet. This screen starts working as soon as its contracts are published.",
     "tab": {
       "swap": "Swap",
@@ -416,7 +415,9 @@
     "approveLp": "Approve the pool shares",
     "pools": "Pools",
     "noPools": "No pools created yet.",
-    "disclaimer": "Sinswap is the Uniswap v2 contracts published on the Sintrop network, without an administrator. Tokens stay in the pools and each person controls their own shares. Prices move with the swaps, and each person decides whether to swap or provide liquidity."
+    "disclaimer": "Sinswap is the Uniswap v2 contracts published on the Sintrop network, without an administrator. Tokens stay in the pools and each person controls their own shares. Prices move with the swaps, and each person decides whether to swap or provide liquidity.",
+    "confirmations_one": "There are {{count}} confirmations in your wallet, one after the other. Keep this screen open until the last one.",
+    "confirmations_other": "There are {{count}} confirmations in your wallet, one after the other. Keep this screen open until the last one."
   },
   "contracts": {
     "title": "Contracts",
@@ -653,5 +654,57 @@
       "verifyTitle": "Be listed in Apps",
       "verifyText": "Save the deployment folder and open a Pull Request in the Sintrop Core repository with it and the app entry in deployments/mainnet/apps.json."
     }
+  },
+  "peaceTreaty": {
+    "signatures": "Signatures",
+    "proofs": "Commitment renewals",
+    "yourSignature": "Your wallet",
+    "notConnected": "Not connected",
+    "signed": "Signed",
+    "notSigned": "Not signed yet",
+    "pledgeTitle": "The pledge",
+    "signTitle": "Sign for peace",
+    "signText": "The signature is public and stays on the network with your wallet address. You only pay the transaction fee.",
+    "message": "Public message (optional)",
+    "tooLong": "The message is over the limit of 280 bytes. Accents and emojis take more than one.",
+    "sign": "Sign the treaty",
+    "renewTitle": "Renew your commitment",
+    "youSigned": "You signed in block {{block}}.",
+    "renewText": "You can now renew your commitment to peace.",
+    "renewLater_one": "The next renewal opens in block {{block}}, in about {{count}} day.",
+    "renewLater_other": "The next renewal opens in block {{block}}, in about {{count}} days.",
+    "renew": "Renew commitment",
+    "revoke": "Revoke signature",
+    "whoSigned": "Who has signed",
+    "nobody": "Nobody has signed yet. Be the first.",
+    "renewals_one": "{{count}} renewal",
+    "renewals_other": "{{count}} renewals",
+    "showMore": "Show more",
+    "disclaimer": "Messages are written by those who sign and stay on the network. The totals count addresses, not unique people. The contract has no owner."
+  },
+  "rcImpact": {
+    "carbon": "Carbon",
+    "trees": "Trees",
+    "species": "Species recorded",
+    "area": "Area under regeneration",
+    "perTokenTitle": "Impact of each RC",
+    "certified": "Offset by everyone so far",
+    "note": "Calculated by the contract from the inspections of the community. Carbon is an estimate of 100 kg per tree, and the value per RC changes with new inspections and with the amount of RC in circulation.",
+    "offsetTitle": "Offset with RC",
+    "offsetText": "When you offset, your RC are burned and the amount goes into the public certificate of your wallet.",
+    "certificate": "Your certificate: {{amount}} RC offset",
+    "amount": "Amount to offset",
+    "unit": {
+      "rc": "RC",
+      "trees": "Trees",
+      "carbon": "t CO₂"
+    },
+    "balance": "Balance: {{amount}} RC",
+    "max": "Use all",
+    "result": "{{rc}} RC equal today {{carbon}} of CO₂ and {{trees}} trees.",
+    "noBalance": "You do not have enough RC in this wallet.",
+    "understood": "I understand that burned RC leave circulation and cannot be recovered.",
+    "offset": "Offset",
+    "supporters": "Registered supporters can also offset specific items of the impact calculator in the Regeneration Credit app."
   }
 }

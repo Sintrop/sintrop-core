@@ -20,7 +20,6 @@ import { PublishContractTutorial } from './pages/TutorialsPage/PublishContractTu
 import { DeployPage } from './pages/DeployPage/DeployPage'
 import { ContractsPage } from './pages/ContractsPage/ContractsPage'
 import { ContractPage } from './pages/ContractPage/ContractPage'
-import { SinswapPage } from './pages/SinswapPage/SinswapPage'
 import { IpfsPage } from './pages/IpfsPage/IpfsPage'
 import { SettingsPage } from './pages/SettingsPage/SettingsPage'
 
@@ -47,7 +46,6 @@ export function AppRoutes(): React.JSX.Element {
         <Route path="/contracts" element={<ContractsPage />} />
         <Route path="/contract/:address" element={<ContractPage />} />
         <Route path="/deploy" element={<DeployPage />} />
-        <Route path="/sinswap" element={<SinswapPage />} />
         <Route path="/ipfs" element={<IpfsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,6 +1,5 @@
 import { JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { Card } from '@renderer/explorer/components/ui'
 import { RC, SIN, sinswap, Token } from '@renderer/sinswap/sinswap'
 import { SwapCard } from './SwapCard'
@@ -18,7 +17,8 @@ function savedTokens(): Token[] {
   }
 }
 
-export function SinswapPage(): JSX.Element {
+/** Swap, liquidity and pools, inside the app page. */
+export function SinswapPanel(): JSX.Element {
   const { t } = useTranslation()
   const [tab, setTab] = useState<Tab>('swap')
   const [extra, setExtra] = useState<Token[]>(savedTokens)
@@ -36,7 +36,7 @@ export function SinswapPage(): JSX.Element {
   }
 
   return (
-    <ScreenPage pageTitle="Sinswap" subtitle={t('sinswap.subtitle')} showBack>
+    <section className="flex flex-col gap-4">
       {!sinswap ? (
         <Card>
           <p className="py-6 text-center text-sm text-gray-300">{t('sinswap.notDeployed')}</p>
@@ -60,6 +60,6 @@ export function SinswapPage(): JSX.Element {
           <p className="text-xs text-muted max-w-[720px]">{t('sinswap.disclaimer')}</p>
         </>
       )}
-    </ScreenPage>
+    </section>
   )
 }

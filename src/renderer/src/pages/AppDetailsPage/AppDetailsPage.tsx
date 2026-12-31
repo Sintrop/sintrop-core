@@ -1,17 +1,26 @@
 import { JSX, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { MdCode, MdOpenInNew, MdSearch } from 'react-icons/md'
 import { ScreenPage } from '@renderer/components/ScreenPage/ScreenPage'
 import { getApp } from '@renderer/data/apps'
-import { gasDistributor } from '@renderer/services/gasDistributor'
 import { GasDistributorPanel } from './components/GasDistributorPanel'
+import { SinswapPanel } from './components/Sinswap/SinswapPanel'
+import { PeaceTreatyPanel } from './components/PeaceTreatyPanel'
+import { RcImpactPanel } from './components/RcImpactPanel'
 import { ContractItem } from './components/Contracts/ContractItem'
+
+/** Apps used inside Sintrop Core, by slug. */
+const PANELS: Record<string, () => JSX.Element> = {
+  'regeneration-credit': RcImpactPanel,
+  sinswap: SinswapPanel,
+  'humans-peace-treaty': PeaceTreatyPanel,
+  'sin-gas-distributor': GasDistributorPanel
+}
 
 export function AppDetailsPage(): JSX.Element {
   const { t, i18n } = useTranslation()
   const { slug } = useParams()
-  const navigate = useNavigate()
   const app = getApp(slug)
   const [search, setSearch] = useState('')
 
@@ -23,6 +32,7 @@ export function AppDetailsPage(): JSX.Element {
     )
   }
 
+  const Panel = PANELS[app.slug]
   const query = search.trim().toLowerCase()
   const contracts = query
     ? app.contracts.filter(
@@ -47,23 +57,13 @@ export function AppDetailsPage(): JSX.Element {
           </p>
 
           <div className="flex flex-wrap gap-3">
-            {app.screen && (
-              <button
-                onClick={() => navigate(app.screen!)}
-                className="h-9 px-4 rounded-xl bg-green-primary hover:bg-green-hover text-sm text-white font-semibold hover:cursor-pointer"
-              >
-                {t('appDetails.open')}
-              </button>
-            )}
             {app.website && <LinkButton href={app.website} label={t('appDetails.website')} />}
             <LinkButton href={app.repository} label={t('appDetails.repository')} code />
           </div>
         </div>
       </section>
 
-      {gasDistributor && app.contracts.some((c) => c.address === gasDistributor?.address) && (
-        <GasDistributorPanel />
-      )}
+      {Panel && <Panel />}
 
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">

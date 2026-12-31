@@ -5,6 +5,8 @@ import { MdClose } from 'react-icons/md'
 import { useNonceGap } from '@renderer/hooks/useNonceGap'
 
 interface Props {
+  /** which transaction this is, when an action needs more than one */
+  step?: string
   transactionHash?: `0x${string}`
   loading: boolean
   isPending: boolean
@@ -16,6 +18,7 @@ interface Props {
 }
 
 export function TransactionLoading({
+  step,
   transactionHash,
   loading,
   isPending,
@@ -41,6 +44,8 @@ export function TransactionLoading({
         </button>
 
         <div className="flex flex-col">
+          {step && <p className="text-white font-semibold text-sm pr-8">{step}</p>}
+
           {isPending && (
             <div className="w-full h-20 flex flex-col items-center justify-center">
               <p className="text-white">{t('txLoading.confirmInYourWallet')}...</p>

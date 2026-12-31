@@ -8,7 +8,6 @@ import {
   allowance,
   balanceOf,
   deadline,
-  erc20Abi,
   getPool,
   isSin,
   midPrice,
@@ -20,7 +19,14 @@ import {
   withSlippage
 } from '@renderer/sinswap/sinswap'
 import { input, primary, TokenSelect } from './shared'
-import { parseAmount, toInput, useFormat, useTx } from '@renderer/sinswap/hooks'
+import {
+  approveStep,
+  keepAcrossBlocks,
+  parseAmount,
+  toInput,
+  useFormat,
+  useTx
+} from '@renderer/sinswap/hooks'
 import { openWalletChooser } from '@renderer/wallet/chooserStore'
 
 const SLIPPAGES = [0.001, 0.005, 0.01]
@@ -40,7 +46,6 @@ export function SwapCard({
   const [tokenOut, setTokenOut] = useState(tokens[1] ?? tokens[0])
   const [value, setValue] = useState('')
   const [slippage, setSlippage] = useState(0.005)
-  const approval = useTx()
   const tx = useTx(() => setValue(''))
 
   const amountIn = parseAmount(value, tokenIn.decimals)
@@ -50,23 +55,40 @@ export function SwapCard({
     queryKey: ['sinswap', 'pool', tokenIn.address, tokenOut.address, block],
     queryFn: () => getPool(tokenIn, tokenOut),
     enabled: !samePair,
-    placeholderData: (previous) => previous
+    placeholderData: keepAcrossBlocks(['sinswap', 'pool', tokenIn.address, tokenOut.address, block])
   })
   const out = useQuery({
     queryKey: ['sinswap', 'quote', tokenIn.address, tokenOut.address, amountIn?.toString(), block],
     queryFn: () => quote(amountIn!, tokenIn, tokenOut),
     enabled: !!amountIn && !!pool.data && pool.data.reserveA > 0n,
-    retry: false
+    retry: false,
+    placeholderData: keepAcrossBlocks([
+      'sinswap',
+      'quote',
+      tokenIn.address,
+      tokenOut.address,
+      amountIn?.toString(),
+      block
+    ])
   })
   const balances = useQuery({
     queryKey: ['sinswap', 'balances', address, tokenIn.address, tokenOut.address, block],
     queryFn: async () => [await balanceOf(tokenIn, address!), await balanceOf(tokenOut, address!)],
-    enabled: !!address
+    enabled: !!address,
+    placeholderData: keepAcrossBlocks([
+      'sinswap',
+      'balances',
+      address,
+      tokenIn.address,
+      tokenOut.address,
+      block
+    ])
   })
   const approved = useQuery({
     queryKey: ['sinswap', 'allowance', address, tokenIn.address, block],
     queryFn: () => allowance(tokenIn.address, address!, sinswap!.router.address),
-    enabled: !!address && !isSin(tokenIn)
+    enabled: !!address && !isSin(tokenIn),
+    placeholderData: keepAcrossBlocks(['sinswap', 'allowance', address, tokenIn.address, block])
   })
 
   const amountOut = out.data
@@ -75,7 +97,8 @@ export function SwapCard({
     pool.data && amountIn && amountOut ? priceImpact(pool.data, amountIn, amountOut) : 0
   const insufficient = !!amountIn && !!balances.data && amountIn > balances.data[0]
   const needsApproval = !isSin(tokenIn) && !!amountIn && (approved.data ?? 0n) < amountIn
-  const noLiquidity = !samePair && pool.isFetched && (!pool.data || pool.data.reserveA === 0n)
+  const noLiquidity =
+    !samePair && pool.data !== undefined && (!pool.data || pool.data.reserveA === 0n)
   const percent = (value: number): string =>
     new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 2 }).format(
       value
@@ -84,19 +107,24 @@ export function SwapCard({
   function swap(): void {
     if (!amountIn || !minOut || !address || !sinswap) return
     const path = [poolAddress(tokenIn), poolAddress(tokenOut)]
-    const { address: router, abi } = sinswap.router
-    if (isSin(tokenIn))
-      tx.write(router, abi, 'swapExactETHForTokens', [minOut, path, address, deadline()], amountIn)
-    else if (isSin(tokenOut))
-      tx.write(router, abi, 'swapExactTokensForETH', [amountIn, minOut, path, address, deadline()])
-    else
-      tx.write(router, abi, 'swapExactTokensForTokens', [
-        amountIn,
-        minOut,
-        path,
-        address,
-        deadline()
-      ])
+    const step = { ...sinswap.router, label: t('sinswap.swap') }
+    tx.run([
+      ...(needsApproval
+        ? [approveStep(t('sinswap.approve', { token: tokenIn.symbol }), tokenIn.address, amountIn)]
+        : []),
+      isSin(tokenIn)
+        ? {
+            ...step,
+            functionName: 'swapExactETHForTokens',
+            args: () => [minOut, path, address, deadline()],
+            value: amountIn
+          }
+        : {
+            ...step,
+            functionName: isSin(tokenOut) ? 'swapExactTokensForETH' : 'swapExactTokensForTokens',
+            args: () => [amountIn, minOut, path, address, deadline()]
+          }
+    ])
   }
 
   function flip(): void {
@@ -185,7 +213,7 @@ export function SwapCard({
           )}
           <div className="flex justify-between text-muted">
             <span>{t('sinswap.fee')}</span>
-            <span className="text-white">0,3%</span>
+            <span className="text-white">{percent(0.003)}</span>
           </div>
           <div className="flex items-center justify-between text-muted">
             <span>{t('sinswap.slippage')}</span>
@@ -213,33 +241,24 @@ export function SwapCard({
       {noLiquidity && <p className="text-sm text-muted">{t('sinswap.noLiquidity')}</p>}
       {samePair && <p className="text-sm text-muted">{t('sinswap.sameToken')}</p>}
 
+      {needsApproval && !insufficient && amountOut && isConnected && (
+        <p className="text-sm text-gray-200">{t('sinswap.confirmations', { count: 2 })}</p>
+      )}
+
       {!isConnected ? (
         <button className={primary} onClick={() => openWalletChooser()}>
           {t('header.connectWallet')}
         </button>
-      ) : needsApproval ? (
-        <button
-          className={primary}
-          onClick={() =>
-            approval.write(tokenIn.address, erc20Abi, 'approve', [
-              sinswap!.router.address,
-              amountIn
-            ])
-          }
-        >
-          {t('sinswap.approve', { token: tokenIn.symbol })}
-        </button>
       ) : (
         <button
           className={primary}
-          disabled={!amountOut || insufficient || samePair}
+          disabled={!amountOut || !balances.data || insufficient || samePair}
           onClick={swap}
         >
           {insufficient ? t('overview.insufficientBalance') : t('sinswap.swap')}
         </button>
       )}
       {tx.loading}
-      {approval.loading}
     </div>
   )
 }

@@ -59,8 +59,7 @@
     "code": "Código",
     "loadingCode": "Carregando o código...",
     "sourceOnGithub": "Ver no GitHub",
-    "valueToSend": "Valor a enviar (SIN)",
-    "open": "Abrir app"
+    "valueToSend": "Valor a enviar (SIN)"
   },
   "network": {
     "currentBlock": "Bloco atual",
@@ -117,7 +116,8 @@
     "nonceGapTitle": "Transação parada na fila",
     "nonceGapText": "A carteira enviou esta transação com o número {{sent}}, mas a rede espera o número {{expected}} desta conta. Isso acontece quando o histórico guardado na carteira é diferente do da rede.",
     "nonceGapFix": "Na MetaMask do celular, abra Configurações > Avançado e toque em Redefinir conta. Isso limpa só o histórico de atividades da carteira. O saldo e as chaves não mudam.",
-    "nonceGapQueue": "Esta transação continua na fila e pode ser executada quando os números anteriores forem usados. Não repita um pagamento sem conferir."
+    "nonceGapQueue": "Esta transação continua na fila e pode ser executada quando os números anteriores forem usados. Não repita um pagamento sem conferir.",
+    "step": "Passo {{current}} de {{total}}: {{label}}"
   },
   "settings": "Configurações",
   "today": "hoje",
@@ -382,7 +382,6 @@
     "uploadSources": "Enviar o código-fonte ao IPFS"
   },
   "sinswap": {
-    "subtitle": "Troque SIN e RC direto pela sua carteira, em pools de liquidez abertas a qualquer pessoa.",
     "notDeployed": "O Sinswap ainda não foi publicado na rede Sintrop. A tela passa a funcionar assim que os contratos forem publicados.",
     "tab": {
       "swap": "Trocar",
@@ -416,7 +415,9 @@
     "approveLp": "Autorizar as cotas do pool",
     "pools": "Pools",
     "noPools": "Nenhum pool criado ainda.",
-    "disclaimer": "O Sinswap são contratos da Uniswap v2 publicados na rede Sintrop, sem administrador. Os tokens ficam nos pools e cada pessoa controla as próprias cotas. Os preços variam com as trocas, e cada pessoa decide se troca ou fornece liquidez."
+    "disclaimer": "O Sinswap são contratos da Uniswap v2 publicados na rede Sintrop, sem administrador. Os tokens ficam nos pools e cada pessoa controla as próprias cotas. Os preços variam com as trocas, e cada pessoa decide se troca ou fornece liquidez.",
+    "confirmations_one": "São {{count}} confirmações na carteira, uma depois da outra. Mantenha esta tela aberta até a última.",
+    "confirmations_other": "São {{count}} confirmações na carteira, uma depois da outra. Mantenha esta tela aberta até a última."
   },
   "contracts": {
     "title": "Contratos",
@@ -653,5 +654,59 @@
       "verifyTitle": "Apareça em Apps",
       "verifyText": "Salve a pasta de deployment e abra um Pull Request no repositório do Sintrop Core com ela e com o registro do app em deployments/mainnet/apps.json."
     }
+  },
+  "peaceTreaty": {
+    "signatures": "Assinaturas",
+    "proofs": "Renovações do compromisso",
+    "yourSignature": "Sua carteira",
+    "notConnected": "Não conectada",
+    "signed": "Assinou",
+    "notSigned": "Ainda não assinou",
+    "pledgeTitle": "O compromisso",
+    "pledge": "Eu me comprometo com os princípios da paz e da não violência. Reconheço a dignidade e o valor de cada pessoa, sem distinção de origem, crença ou condição. Com exceção da defesa de mim mesmo ou de outros contra um dano iminente, prometo me abster da violência física, do roubo e de qualquer ato que tenha a intenção de matar ou ferir outro ser humano.",
+    "original": "Tradução. Ver o texto original gravado no contrato",
+    "signTitle": "Assine pela paz",
+    "signText": "A assinatura é pública e fica gravada na rede com o endereço da sua carteira. Você paga só a taxa da transação.",
+    "message": "Mensagem pública (opcional)",
+    "tooLong": "A mensagem passou do limite de 280 bytes. Acentos e emojis ocupam mais de um.",
+    "sign": "Assinar o tratado",
+    "renewTitle": "Renove o seu compromisso",
+    "youSigned": "Você assinou no bloco {{block}}.",
+    "renewText": "Você já pode renovar o seu compromisso com a paz.",
+    "renewLater_one": "A próxima renovação abre no bloco {{block}}, em cerca de {{count}} dia.",
+    "renewLater_other": "A próxima renovação abre no bloco {{block}}, em cerca de {{count}} dias.",
+    "renew": "Renovar compromisso",
+    "revoke": "Retirar assinatura",
+    "whoSigned": "Quem já assinou",
+    "nobody": "Ninguém assinou ainda. Seja a primeira pessoa.",
+    "renewals_one": "{{count}} renovação",
+    "renewals_other": "{{count}} renovações",
+    "showMore": "Mostrar mais",
+    "disclaimer": "As mensagens são escritas por quem assina e ficam gravadas na rede. Os números contam endereços, não pessoas únicas. O contrato não tem dono."
+  },
+  "rcImpact": {
+    "carbon": "Carbono",
+    "trees": "Árvores",
+    "species": "Espécies registradas",
+    "area": "Área em regeneração",
+    "perTokenTitle": "Impacto de cada RC",
+    "certified": "Já compensado por todos",
+    "note": "Calculado pelo contrato a partir das inspeções da comunidade. O carbono é uma estimativa de 100 kg por árvore, e o valor por RC muda com novas inspeções e com a quantidade de RC em circulação.",
+    "offsetTitle": "Compense com RC",
+    "offsetText": "Ao compensar, os seus RC são queimados e a quantidade entra no certificado público da sua carteira.",
+    "certificate": "Seu certificado: {{amount}} RC compensados",
+    "amount": "Quantidade a compensar",
+    "unit": {
+      "rc": "RC",
+      "trees": "Árvores",
+      "carbon": "t CO₂"
+    },
+    "balance": "Saldo: {{amount}} RC",
+    "max": "Usar tudo",
+    "result": "{{rc}} RC equivalem hoje a {{carbon}} de CO₂ e {{trees}} árvores.",
+    "noBalance": "Você não tem RC suficiente nesta carteira.",
+    "understood": "Entendo que os RC queimados saem de circulação e não podem ser recuperados.",
+    "offset": "Compensar",
+    "supporters": "Apoiadores cadastrados também podem compensar itens específicos da calculadora de impacto no aplicativo do Crédito de Regeneração."
   }
 }

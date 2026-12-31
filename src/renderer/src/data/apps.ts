@@ -13,6 +13,7 @@ interface SingleDeployment extends BuildInfo {
   version: string
   address: string
   deployedAt: string | null
+  blockNumber?: number
   source: string | null
   abi: ContractListProps['abi']
 }
@@ -59,6 +60,8 @@ export interface AppContract extends ContractListProps {
   version: string
   deployedAt: string | null
   sourceUrl: string | null
+  /** block of the deployment, where its events start */
+  blockNumber?: number
   /** <Contract>/<version> of its deployment folder */
   deployment?: string
   /** source file of the contract, when the deployment folder keeps its sources */
@@ -113,8 +116,6 @@ export interface ImpactApp {
   icon: string
   website: string | null
   repository: string
-  /** route of the app inside Sintrop Core, when it has its own screen */
-  screen?: string
   contracts: AppContract[]
 }
 
@@ -155,7 +156,15 @@ function contractsOf(reference: string): AppContract[] {
       }))
   }
 
-  return [{ name: deployment.name, address: deployment.address, abi: deployment.abi, ...common }]
+  return [
+    {
+      name: deployment.name,
+      address: deployment.address,
+      abi: deployment.abi,
+      blockNumber: deployment.blockNumber,
+      ...common
+    }
+  ]
 }
 
 /** Every contract published on the network, including versions no longer listed as apps. */
