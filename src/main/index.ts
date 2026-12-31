@@ -9,7 +9,7 @@ import { ipfsAdd, IpfsAddRequest, ipfsVersion } from './ipfs'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 //@ts-ignore
-import icon from '../../resources/icon.png'
+import icon from '../../resources/icon.png?asset'
 
 function createWindow(): void {
   // Create the browser window.
@@ -67,8 +67,12 @@ function createWindow(): void {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
-  // Set app user model id for windows
-  electronApp.setAppUserModelId('com.electron')
+  // Same id as the appId of the installer, so Windows shows the app icon in the taskbar.
+  // The Microsoft Store package brings its own id.
+  if (!process.windowsStore) electronApp.setAppUserModelId('com.sintropcore')
+
+  // In development macOS shows the Electron icon; the packaged app uses build/icon.icns.
+  if (is.dev) app.dock?.setIcon(icon)
 
   // Default open or close DevTools by F12 in development
   // and ignore CommandOrControl + R in production.
